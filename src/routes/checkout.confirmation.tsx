@@ -19,7 +19,10 @@ const searchSchema = z.object({
   id: fallback(z.string(), "").default(""),
   orderId: fallback(z.string(), "").default(""),
   token: fallback(z.string(), "").default(""),
+  /** Our payment reference (also what Paystack echoes back). */
   reference: fallback(z.string(), "").default(""),
+  /** Paystack hosted checkout may send `trxref` instead of / alongside `reference`. */
+  trxref: fallback(z.string(), "").default(""),
   status: fallback(z.string(), "").default(""),
 });
 
@@ -44,7 +47,8 @@ function ConfirmationPage() {
   const [loading, setLoading] = useState(true);
   const isDesktop = useIsDesktop();
   const navigate = useNavigate();
-  const { id, orderId, token, reference } = Route.useSearch();
+  const { id, orderId, token, reference, trxref } = Route.useSearch();
+  const paymentRef = reference || trxref;
 
   useEffect(() => {
     let cancelled = false;
@@ -55,7 +59,7 @@ function ConfirmationPage() {
         orderNumber: id || pending?.orderNumber,
         orderId: orderId || pending?.orderId,
         accessToken: token || pending?.accessToken,
-        reference: reference || pending?.paymentReference,
+        reference: paymentRef || pending?.paymentReference,
       });
       if (!cancelled) {
         setOrder(loaded);
@@ -66,7 +70,7 @@ function ConfirmationPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, orderId, token, reference]);
+  }, [id, orderId, token, paymentRef]);
 
   const payCopy = confirmationPaymentCopy(order?.paymentStatus);
   const steps = [
