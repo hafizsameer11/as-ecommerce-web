@@ -100,7 +100,11 @@ function ConfirmationPage() {
     );
   }
 
-  const paymentLabel: Record<string, string> = { paystack: "Pay with Paystack", bank: "Bank Transfer", card: "Pay with Card" };
+  const paymentLabel: Record<string, string> = {
+    paystack: "Card, bank & USSD",
+    bank: "Card, bank & USSD",
+    card: "Card, bank & USSD",
+  };
   const { subtotal, discount, shipping, total } = order;
 
   const Body = (

@@ -28,9 +28,9 @@ function Row({ title, editTo, children }: { title: string; editTo: string; child
 }
 
 const PAYMENT_LABEL: Record<string, string> = {
-  paystack: "Pay with Paystack - Secure payment via Paystack",
-  bank: "Bank Transfer - Direct account transfer",
-  card: "Pay with Card - Visa · Mastercard · Verve",
+  paystack: "Card, bank & USSD — Visa · Mastercard · Verve",
+  bank: "Card, bank & USSD — Visa · Mastercard · Verve",
+  card: "Card, bank & USSD — Visa · Mastercard · Verve",
 };
 
 function PlaceOrderPage() {
@@ -153,8 +153,7 @@ function PlaceOrderPage() {
 
           <Row title="3. Payment Method" editTo="/checkout/payment">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2">{PAYMENT_LABEL[payment]}</span>
-              {payment === "paystack" && <span className="font-bold text-[13px]">paystack</span>}
+              <span className="flex items-center gap-2">{PAYMENT_LABEL[payment] ?? PAYMENT_LABEL.paystack}</span>
             </div>
           </Row>
 

@@ -65,17 +65,24 @@ function PaymentPage() {
   };
 
 
+  // One checkout path: Paystack hosted page (card + bank transfer + USSD).
+  // Older "card" / "bank" picks were the same gateway split three ways — treat them as this option.
   const opts = [
-    { id: "paystack" as const, label: "Pay with Paystack", desc: "Pay securely with your card, bank or USSD", Icon: CreditCard, badge: <span className="font-bold text-[13px]">paystack</span> },
-    { id: "bank" as const, label: "Bank Transfer", desc: "Pay via direct bank transfer", Icon: Building2, badge: <Building2 className="h-5 w-5 text-muted-foreground" /> },
-    { id: "card" as const, label: "Pay with Card", desc: "Visa - Mastercard - Verve", Icon: CreditCard, badge: (
-      <span className="flex items-center gap-2">
-        {paymentBrands.map((b) => (
-          <img key={b.name} src={b.src} alt={`${b.name} accepted`} loading="lazy" className="h-6 w-auto object-contain" />
-        ))}
-      </span>
-    ) },
+    {
+      id: "paystack" as const,
+      label: "Card, bank & USSD",
+      desc: "Visa, Mastercard, Verve, bank transfer or USSD",
+      Icon: CreditCard,
+      badge: (
+        <span className="flex items-center gap-2">
+          {paymentBrands.map((b) => (
+            <img key={b.name} src={b.src} alt={`${b.name} accepted`} loading="lazy" className="h-6 w-auto object-contain" />
+          ))}
+        </span>
+      ),
+    },
   ];
+  const activePay = pay === "bank" || pay === "card" ? "paystack" : pay;
 
   return (
     <>
@@ -208,10 +215,11 @@ function PaymentPage() {
             <h2 className="text-[15px] font-semibold mb-3">2. Payment Method</h2>
             <div className="space-y-2">
               {opts.map((o) => {
-                const active = pay === o.id;
+                const active = activePay === o.id;
                 return (
                   <button
                     key={o.id}
+                    type="button"
                     onClick={() => setPay(o.id)}
                     className={`w-full flex items-center gap-3 px-3 py-3 border rounded-md text-left ${active ? "border-ink ring-1 ring-ink" : "border-border hover:bg-muted/40"}`}
                   >
@@ -229,7 +237,7 @@ function PaymentPage() {
               })}
             </div>
             <div className="mt-3 flex items-center gap-2 text-[11px] text-muted-foreground">
-              <Lock className="h-3 w-3" /> Your payment information is secure and encrypted.
+              <Lock className="h-3 w-3" /> Secured by Paystack — we never store your card details.
             </div>
           </section>
 
@@ -239,6 +247,7 @@ function PaymentPage() {
             </Link>
             <button
               onClick={() => {
+                if (pay !== "paystack") setPay("paystack");
                 void syncSession().finally(() => navigate({ to: "/checkout/review" }));
               }}
               className="flex-1 md:flex-none md:min-w-[280px] bg-ink text-white py-3.5 rounded-md text-sm font-semibold hover:opacity-90 flex items-center justify-center gap-2"

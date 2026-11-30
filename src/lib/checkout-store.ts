@@ -105,9 +105,8 @@ const initialAddress: CheckoutAddress = {
   country: "Nigeria",
 };
 
-function mapPayment(m: PaymentMethod): string {
-  if (m === "card") return "card";
-  if (m === "bank") return "bank";
+/** All online methods use Paystack hosted checkout (card + bank + USSD). */
+function mapPayment(_m: PaymentMethod): string {
   return "paystack";
 }
 
