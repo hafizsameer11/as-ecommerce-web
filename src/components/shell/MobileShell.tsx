@@ -17,6 +17,8 @@ import { sideNavSections, type MenuItem } from "@/components/account/accountData
 import { useCartCount } from "@/lib/cart-store";
 import { useWishlistCount } from "@/lib/wishlist";
 import { useAccountDisplayName, useAuth } from "@/lib/auth-store";
+import { usePublicSettings } from "@/lib/api/settings";
+import { storeProfileContact } from "@/lib/public-settings-format";
 import { useClubRewards } from "@/components/account/rewardsData";
 import { useNotifications } from "@/components/account/notificationsData";
 import { subCategories } from "@/lib/shop-data";
@@ -70,7 +72,7 @@ const socialLinks = [
   { label: "X (Twitter)", handle: "@asloriginals", Icon: Twitter, href: "https://x.com/asloriginals" },
   { label: "YouTube", handle: "ASL ORIGINALS", Icon: Youtube, href: "https://youtube.com/@asloriginals" },
   { label: "LinkedIn", handle: "ASL ORIGINALS", Icon: Linkedin, href: "https://linkedin.com/company/asloriginals" },
-  { label: "WhatsApp", handle: "Chat with us", Icon: MessageCircle, href: "https://wa.me/2348000000000" },
+  { label: "WhatsApp", handle: "Chat with us", Icon: MessageCircle, href: "" },
 ];
 
 const primaryMenu = [
@@ -80,7 +82,7 @@ const primaryMenu = [
   { id: "coming-soon", label: "Coming Soon", Icon: Clock, to: "/coming-soon", sale: false },
   { id: "sale", label: "Sale", Icon: Tag, to: "/shop/sales", sale: true },
   { id: "concierge", label: "Fashion Concierge", Icon: Scissors, to: "/concierge-service", sale: false },
-  { id: "track", label: "Track Your Order", Icon: MapPin, to: "/account/track", sale: false },
+  { id: "track", label: "Track Your Order", Icon: MapPin, to: "/customer-care/track-order", sale: false },
   { id: "contact", label: "Contact", Icon: Phone, to: "/customer-care/contact-us", sale: false },
 ];
 
@@ -119,7 +121,7 @@ export function MobileShell({
   headerVariant = "default",
   showTopTabs = true,
   onBack,
-  showCartBadge = 2,
+  showCartBadge = 0,
   title = "SHOP",
   showSearchInHeader = false,
   bottomVariant = "product",
@@ -162,7 +164,9 @@ export function MobileShell({
   }, [isLoggedInShell, notifsHydrated, hydrateNotifs]);
   const openNotifications = () => navigate({ to: "/account/notifications" });
 
-  const cartBadge = cartCountLive > 0 ? cartCountLive : showCartBadge;
+  const cartBadge = cartCountLive;
+  const { data: publicSettings } = usePublicSettings();
+  const whatsappHref = storeProfileContact(publicSettings).whatsappUrl;
 
 
   return (
@@ -377,6 +381,21 @@ export function MobileShell({
       )}
 
       {children}
+
+      {!location.pathname.startsWith("/checkout") && (
+        <footer className="mt-8 border-t border-border bg-card px-4 py-5">
+          <div className="text-[11px] font-bold tracking-widest text-muted-foreground mb-3">CUSTOMER CARE</div>
+          <div className="grid grid-cols-2 gap-2 text-[12px]">
+            <Link to="/customer-care" className="text-ink underline-offset-2 hover:underline">Customer Care</Link>
+            <Link to="/customer-care/track-order" className="text-ink underline-offset-2 hover:underline">Track Order</Link>
+            <Link to="/customer-care/faqs" className="text-ink underline-offset-2 hover:underline">FAQs</Link>
+            <Link to="/customer-care/contact-us" className="text-ink underline-offset-2 hover:underline">Contact Us</Link>
+            <Link to="/customer-care/return-policy" className="text-ink underline-offset-2 hover:underline">Returns</Link>
+            <Link to="/customer-care/shipping-policy" className="text-ink underline-offset-2 hover:underline">Shipping</Link>
+          </div>
+          <p className="mt-4 text-[10px] text-muted-foreground">ASL ORIGINALS</p>
+        </footer>
+      )}
 
       <WhatsAppFab />
 
@@ -607,6 +626,15 @@ export function MobileShell({
                   <div className="my-2 mx-5 border-t border-white/10" />
 
                   <button
+                    onClick={() => { setDrawer(false); navigate({ to: "/account" }); }}
+                    className="w-full flex items-center gap-3.5 px-5 py-4 text-left active:bg-white/5"
+                  >
+                    <User className="h-5 w-5 text-gold shrink-0" strokeWidth={1.6} />
+                    <span className="flex-1 text-[13px] font-semibold uppercase tracking-[0.14em]">Account</span>
+                    <ChevronRight className="h-4 w-4 text-paper/35" />
+                  </button>
+
+                  <button
                     onClick={() => setMoreOpen(true)}
                     className="w-full flex items-center gap-3.5 px-5 py-4 text-left active:bg-white/5"
                   >
@@ -615,7 +643,19 @@ export function MobileShell({
                     <ChevronRight className="h-4 w-4 text-paper/35" />
                   </button>
 
-                  <div className="px-5 pt-5 pb-8 text-[10px] tracking-[0.2em] uppercase text-paper/35">
+                  <div className="px-5 pt-4 pb-2">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-paper/50 mb-2">Download our app</div>
+                    <div className="flex gap-2">
+                      <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer" className="flex-1 rounded-md border border-white/15 px-3 py-2 text-center text-[11px] font-semibold">
+                        Google Play
+                      </a>
+                      <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" className="flex-1 rounded-md border border-white/15 px-3 py-2 text-center text-[11px] font-semibold">
+                        App Store
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="px-5 pt-3 pb-8 text-[10px] tracking-[0.2em] uppercase text-paper/35">
                     Version 1.0.0
                   </div>
                 </motion.div>
@@ -658,7 +698,7 @@ export function MobileShell({
                                 {socialLinks.map((s) => (
                                   <a
                                     key={s.label}
-                                    href={s.href}
+                                    href={s.label === "WhatsApp" ? whatsappHref : s.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={() => setDrawer(false)}

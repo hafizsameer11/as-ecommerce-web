@@ -35,7 +35,7 @@ function fmtTime(ts: number) {
 
 function TicketDetail() {
   const { id } = Route.useParams();
-  const ticket = useTickets((s) => s.tickets.find((t) => t.id === id));
+  const ticket = useTickets((s) => s.tickets.find((t) => t.id === id || t.number.toLowerCase() === id.toLowerCase()));
   const getTicket = useTickets((s) => s.getTicket);
   const customerReply = useTickets((s) => s.customerReply);
   const reopen = useTickets((s) => s.reopen);

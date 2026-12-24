@@ -1,4 +1,4 @@
-import { getApiRating, getApiSizeAvailability, isApiOutOfStock } from "@/lib/api/product-mapper";
+import { getApiRating, getApiSizeAvailability, getApiSizeStock, isApiOutOfStock } from "@/lib/api/product-mapper";
 import pDailyPaperTee from "@/assets/p-daily-paper-tee.png";
 import pNikeHoodieGreen from "@/assets/p-nike-hoodie-green.png";
 import pAapeJacket from "@/assets/p-aape-jacket.png";
@@ -69,8 +69,7 @@ export function getProductSizeLabel(product: Product, size: string, customLabels
   if (custom) return custom;
   const productLabel = product.sizeLabels?.[size]?.trim();
   if (productLabel) return productLabel;
-  const standardName = STANDARD_SIZE_NAMES[size];
-  return product.category === "clothing" && standardName ? standardName : size;
+  return size;
 }
 
 export function formatCartSize(size: string) {
@@ -416,4 +415,20 @@ export function isOutOfStock(product: Product) {
     (product.availability as string) === "Out of Stock" ||
     (product.sizes.length > 0 && Object.values(getSizeAvailability(product)).every((v) => v === false))
   );
+}
+
+/** Order cap: available stock when the API sent counts, otherwise 10. */
+export function maxOrderQty(product: Product, size?: string) {
+  const stock = getApiSizeStock(product.id);
+  const n = size && stock && stock[size] != null ? stock[size] : undefined;
+  if (typeof n === "number" && n > 0) return Math.min(10, n);
+  return 10;
+}
+
+export function qtyCapMessage(product: Product, size: string | undefined, nextQty: number) {
+  const max = maxOrderQty(product, size);
+  if (nextQty <= max) return null;
+  const stock = size ? getApiSizeStock(product.id)?.[size] : undefined;
+  if (typeof stock === "number" && stock > 0 && stock < 10) return `Only ${stock} left`;
+  return "Maximum quantity reached";
 }

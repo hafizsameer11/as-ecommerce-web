@@ -199,8 +199,8 @@ function Body() {
       </Section>
 
       <Section title="Preferences">
-        <Row label="Language" desc="Choose your preferred language" Icon={Globe} value={lang} onClick={() => setLangOpen(true)} />
-        <Row label="Currency" desc="Display prices in your currency" Icon={Globe} value={currency} onClick={() => setCurrOpen(true)} />
+        <Row label="Language" desc="The store currently displays English" Icon={Globe} value="English" />
+        <Row label="Currency" desc="Prices are shown in Nigerian Naira" Icon={Globe} value="NGN (₦)" />
       </Section>
 
       <Section title="Privacy & Security">

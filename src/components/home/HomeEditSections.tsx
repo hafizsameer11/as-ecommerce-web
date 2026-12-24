@@ -8,6 +8,8 @@ import { useStoreProducts } from "@/lib/catalog-query";
 import { defaultFilters } from "@/components/shop/ProductFilters";
 import { catalogApi } from "@/lib/api/catalog";
 import { useCatalogVersion } from "@/lib/catalog-version";
+import { usePublicSettings } from "@/lib/api/settings";
+import { alignDepositCopy, defaultDepositPct } from "@/lib/public-settings-format";
 import {
   homeSlots,
   isBackInStockSlot,
@@ -39,6 +41,15 @@ function useRestockedRail(pageSize = 5) {
   return products;
 }
 
+function homeEditCta(slot: HomeSlot) {
+  const generic = !slot.linkTo || slot.linkTo === "/shop";
+  if (!generic) return slot.linkTo!;
+  if (isSneakerEditSlot(slot)) return "/shop/footwear";
+  if (isWatchEditSlot(slot)) return "/shop/accessories";
+  if (isBackInStockSlot(slot)) return "/restocked";
+  return slot.linkTo || "/shop";
+}
+
 function SlotBanner({
   slot,
   fallbackImage,
@@ -52,7 +63,7 @@ function SlotBanner({
       title={slot.headline ?? ""}
       subtitle={slot.subhead ?? undefined}
       ctaLabel={slot.cta ?? "Shop Now"}
-      ctaTo={slot.linkTo || "/shop"}
+      ctaTo={homeEditCta(slot)}
       secondaryCtaLabel={slot.secondaryCta ?? undefined}
       secondaryCtaTo={slot.secondaryLinkTo ?? undefined}
       image={slot.imageUrl || fallbackImage}
@@ -142,7 +153,7 @@ export function HomeEditSections() {
           headline: "THE SNEAKER\nEDIT",
           subhead: "Hand-picked silhouettes from the houses that matter.",
           cta: "Shop Sneakers",
-          linkTo: "/shop",
+          linkTo: "/shop/footwear",
           secondaryCta: "All Brands",
           secondaryLinkTo: "/brands",
           imageUrl: catFootwear,
@@ -154,7 +165,7 @@ export function HomeEditSections() {
           headline: "THE WATCH\nEDIT",
           subhead: "Precision, heritage, and statement pieces for the wrist.",
           cta: "Shop Watches",
-          linkTo: "/shop",
+          linkTo: "/shop/accessories",
           secondaryCta: "All Brands",
           secondaryLinkTo: "/brands",
           imageUrl: pWatch,
@@ -166,7 +177,7 @@ export function HomeEditSections() {
           headline: "BACK IN\nSTOCK",
           subhead: "The pieces you asked for — returned in limited numbers.",
           cta: "Shop Restocks",
-          linkTo: "/shop",
+          linkTo: "/restocked",
           secondaryCta: "New Arrivals",
           secondaryLinkTo: "/new-arrivals",
           imageUrl: catClothing,
@@ -195,7 +206,7 @@ export function HomeEditSections() {
           return (
             <div key={slot.id}>
               <SlotBanner slot={slot} fallbackImage={catFootwear} />
-              <ProductGrid products={toTeasers(sneakerEdit)} viewAllTo="/shop" />
+              <ProductGrid products={toTeasers(sneakerEdit)} viewAllTo="/shop/footwear" />
             </div>
           );
         }
@@ -203,7 +214,7 @@ export function HomeEditSections() {
           return (
             <div key={slot.id}>
               <SlotBanner slot={slot} fallbackImage={pWatch} />
-              <ProductGrid products={toTeasers(watchEdit)} viewAllTo="/shop" />
+              <ProductGrid products={toTeasers(watchEdit)} viewAllTo="/shop/accessories" />
             </div>
           );
         }
@@ -211,7 +222,7 @@ export function HomeEditSections() {
           return (
             <div key={slot.id}>
               <SlotBanner slot={slot} fallbackImage={catClothing} />
-              <ProductGrid products={toTeasers(backInStock)} viewAllTo="/shop" />
+              <ProductGrid products={toTeasers(backInStock)} viewAllTo="/restocked" />
             </div>
           );
         }
@@ -229,15 +240,23 @@ export function HomeEditSections() {
   );
 }
 
-export function ComingSoonSlotBanner({ depositFallback }: { depositFallback: string }) {
+export function ComingSoonSlotBanner({
+  depositFallback,
+  depositPct,
+}: {
+  depositFallback: string;
+  depositPct?: number;
+}) {
   useCatalogVersion((s) => s.v);
+  const { data: publicSettings } = usePublicSettings();
+  const pct = depositPct ?? defaultDepositPct(publicSettings);
   const slot = homeSlots.find(isComingSoonSlot);
   if (slot) {
     return (
       <SlotBanner
         slot={{
           ...slot,
-          subhead: slot.subhead || depositFallback,
+          subhead: alignDepositCopy(slot.subhead, pct) || depositFallback,
         }}
         fallbackImage={promoImage}
       />

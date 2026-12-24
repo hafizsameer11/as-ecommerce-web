@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ShoppingBag, Search, User, Image as ImageIcon, AlertCircle, ChevronDown } from "lucide-react";
 import { fadeInUp, buttonTap } from "@/lib/motion";
 import { trust, categoryOptions, conditionOptions, sourceOptions } from "./requestData";
+import { filterUploadFiles } from "@/lib/contact-validation";
 import heroImg from "@/assets/request-hero.jpg";
 
 const nav = [
@@ -77,7 +78,8 @@ export function DesktopStartRequest({ productId }: { productId?: string }) {
       setForm({ name: "", category: "", size: "", colour: "", condition: "", link: "", desc: "", budget: "", source: "", notes: "" });
       setFiles([]);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not submit request");
+      const { friendlyUploadError } = await import("@/lib/contact-validation");
+      toast.error(friendlyUploadError(err, "Could not submit request. Please check the photos and try again."));
     } finally {
       setBusy(false);
     }
@@ -204,9 +206,11 @@ export function DesktopStartRequest({ productId }: { productId?: string }) {
                 multiple
                 className="hidden"
                 onChange={(e) => {
-                  const next = Array.from(e.target.files ?? []).slice(0, 6);
-                  setFiles(next);
-                  if (next.length) toast.success(`${next.length} file${next.length > 1 ? "s" : ""} selected`);
+                  const picked = Array.from(e.target.files ?? []).slice(0, 6);
+                  const { accepted, errors } = filterUploadFiles(picked);
+                  if (errors.length) toast.error(errors[0]);
+                  setFiles(accepted);
+                  if (accepted.length) toast.success(`${accepted.length} file${accepted.length > 1 ? "s" : ""} selected`);
                 }}
               />
               <ImageIcon className="h-8 w-8 mx-auto text-muted-foreground/70 mb-3" strokeWidth={1.5} />

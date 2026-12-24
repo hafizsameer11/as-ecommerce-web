@@ -4,8 +4,11 @@ import { Toaster, toast } from "sonner";
 import { Truck, Building2, MapPin, ArrowRight, Lock, ArrowLeft, AlertCircle } from "lucide-react";
 import { CheckoutPage } from "@/components/checkout/CheckoutPage";
 import { naira } from "@/components/checkout/checkoutData";
-import { useCheckout, shippingFor } from "@/lib/checkout-store";
-import { useAuthGuard } from "@/hooks/use-auth-guard";
+import { useCheckout, shippingDisplay } from "@/lib/checkout-store";
+import { CheckoutAuthGate } from "@/components/checkout/CheckoutAuthGate";
+import { isValidEmail, isValidNgPhone } from "@/lib/contact-validation";
+import { accountApi } from "@/lib/api/account";
+import { useAuth } from "@/lib/auth-store";
 import { usePublicSettings } from "@/lib/api/settings";
 import { deliveryEtaSummary, deliveryRatesNaira } from "@/lib/public-settings-format";
 
@@ -69,7 +72,7 @@ function SelectField({ label, value, onChange, options, error }: { label: string
 }
 
 function InformationPage() {
-  const ok = useAuthGuard();
+  const isLoggedIn = useAuth((s) => s.isLoggedIn);
   const { data: publicSettings } = usePublicSettings();
   const deliveryRows = deliveryRatesNaira(publicSettings);
   const deliveryEta = deliveryEtaSummary(publicSettings);
@@ -80,24 +83,53 @@ function InformationPage() {
   const setContact = useCheckout((s) => s.setContact);
   const setAddress = useCheckout((s) => s.setAddress);
   const setMethod = useCheckout((s) => s.setDelivery);
+  const pickupLocations = useCheckout((s) => s.pickupLocations);
+  const pickupLocationId = useCheckout((s) => s.pickupLocationId);
+  const setPickupLocationId = useCheckout((s) => s.setPickupLocationId);
   const syncSession = useCheckout((s) => s.syncSession);
+  const sessionReady = useCheckout((s) => s.sessionReady);
+  const shipFeeAmount = useCheckout((s) => s.shipFeeAmount);
+  const shipFeeQuoted = useCheckout((s) => s.shipFeeQuoted);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     void syncSession();
   }, [syncSession]);
 
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    if (address.fullName || address.address) return;
+    void accountApi.addresses().then((rows) => {
+      const pick = rows.find((a) => a.isDefault) ?? rows[0];
+      if (!pick) return;
+      setAddress({
+        fullName: pick.recipient,
+        address: pick.line1,
+        apartment: pick.line2 ?? "",
+        city: pick.city,
+        state: pick.state,
+        postal: pick.postalCode ?? "",
+        country: pick.country === "NG" ? "Nigeria" : pick.country,
+      });
+      if (pick.phone && !contact.phone) setContact({ phone: pick.phone });
+    }).catch(() => undefined);
+  }, [isLoggedIn, address.fullName, address.address, contact.phone, setAddress, setContact]);
+
   const errors: Record<string, string> = {};
   if (!contact.email.trim()) errors.email = "Please enter your email address.";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim())) errors.email = "Enter a valid email address.";
+  else if (!isValidEmail(contact.email)) errors.email = "Enter a valid email address.";
   if (!contact.phone.trim()) errors.phone = "Please enter your phone number.";
-  else if (contact.phone.replace(/\D/g, "").length < 7) errors.phone = "Enter a valid phone number.";
+  else if (!isValidNgPhone(contact.phone)) errors.phone = "Enter a valid Nigerian mobile number.";
   if (method === "ship") {
     if (!address.fullName.trim()) errors.fullName = "Please enter your full name.";
     if (!address.address.trim()) errors.address = "Please enter your street address.";
     if (!address.city.trim()) errors.city = "Please enter your city.";
     if (!address.state.trim()) errors.state = "Please enter your state.";
     if (!address.country.trim()) errors.country = "Please select your country.";
+  }
+  if (method === "pickup") {
+    if (pickupLocations.length === 0) errors.pickup = "Pick-up stores are still loading. Try again in a moment.";
+    else if (!(pickupLocationId ?? pickupLocations[0]?.id)) errors.pickup = "Select a pick-up store.";
   }
   const show = (k: string) => (submitted ? errors[k] : undefined);
 
@@ -108,13 +140,14 @@ function InformationPage() {
       document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    if (method === "pickup" && !pickupLocationId && pickupLocations[0]?.id) {
+      setPickupLocationId(pickupLocations[0].id);
+    }
     void syncSession().finally(() => navigate({ to: "/checkout/payment" }));
   };
 
-  if (!ok) return null;
-
   return (
-    <>
+    <CheckoutAuthGate title="Information" step={2}>
       <CheckoutPage title="Information" step={2}>
         <div className="space-y-5">
           <div>
@@ -156,7 +189,7 @@ function InformationPage() {
                   <div className="text-[14px] font-semibold">Ship to Address</div>
                   <div className="text-[12px] text-muted-foreground">Have your order delivered to your doorstep.</div>
                 </div>
-                <div className="text-[13px] font-semibold">{naira(shippingFor("ship", address.state))}</div>
+                <div className="text-[13px] font-semibold">{shippingDisplay("ship", shipFeeAmount, sessionReady, shipFeeQuoted)}</div>
               </button>
 
               <button
@@ -191,15 +224,29 @@ function InformationPage() {
                   <p className="text-[11px] text-muted-foreground mt-3">Delivery time: {deliveryEta}</p>
                 </div>
               ) : (
-                <div className="rounded-md bg-muted/60 border border-border p-3 mt-2">
-                  <div className="flex items-start gap-2 text-[13px]">
-                    <MapPin className="h-4 w-4 mt-0.5" />
-                    <div>
-                      <div className="font-semibold">ASL ORIGINALS Lekki</div>
-                      <div className="text-[12px] text-muted-foreground">The Lennox Mall, Admiralty Way, Lekki Phase 1, Lagos, Nigeria.</div>
-                      <div className="text-[12px] text-muted-foreground mt-1">Mon - Sat: 10:00 AM - 9:00 PM · Sun: 12:00 PM - 7:00 PM</div>
-                    </div>
-                  </div>
+                <div className="rounded-md bg-muted/60 border border-border p-3 mt-2 space-y-2">
+                  {pickupLocations.length === 0 ? (
+                    <p className="text-[12px] text-muted-foreground">Pick-up stores will appear once checkout loads.</p>
+                  ) : (
+                    pickupLocations.map((loc) => {
+                      const active = (pickupLocationId ?? pickupLocations[0]?.id) === loc.id;
+                      return (
+                        <button
+                          key={loc.id}
+                          type="button"
+                          onClick={() => setPickupLocationId(loc.id)}
+                          className={`w-full flex items-start gap-2 text-left rounded-md border p-2.5 ${active ? "border-ink bg-background" : "border-border"}`}
+                        >
+                          <MapPin className="h-4 w-4 mt-0.5" />
+                          <div>
+                            <div className="font-semibold text-[13px]">{loc.name}</div>
+                            <div className="text-[12px] text-muted-foreground">{loc.address}{loc.city ? `, ${loc.city}` : ""}{loc.state ? `, ${loc.state}` : ""}</div>
+                            {loc.hours ? <div className="text-[12px] text-muted-foreground mt-1">{loc.hours}</div> : null}
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
               )}
             </div>
@@ -246,6 +293,6 @@ function InformationPage() {
         </div>
       </CheckoutPage>
       <Toaster position="top-center" />
-    </>
+    </CheckoutAuthGate>
   );
 }

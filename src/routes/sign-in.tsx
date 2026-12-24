@@ -2,6 +2,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/sign-in")({
   beforeLoad: () => {
-    throw redirect({ to: "/auth", search: { mode: "signin", next: "/account" } });
+    throw redirect({ to: "/auth", search: { mode: "signin", next: "/account", email: undefined } });
   },
 });

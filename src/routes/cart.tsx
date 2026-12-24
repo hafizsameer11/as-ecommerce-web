@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Minus, Plus, X, ArrowRight, ShoppingBag, AlertTriangle, CircleCheck } from "lucide-react";
@@ -8,8 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { naira } from "@/components/checkout/checkoutData";
 import { useCart, type CartItem } from "@/lib/cart-store";
 import { getSizeAvailability, getProductSizeLabel, isOutOfStock, type Product } from "@/lib/shop-data";
-import { useProductsByIds } from "@/lib/catalog-product-cache";
+import { fetchProductsByIds, useProductsByIds } from "@/lib/catalog-product-cache";
 import { useCheckout } from "@/lib/checkout-store";
+import { prefillCheckoutDefaultAddress } from "@/lib/checkout-prefill";
+import { usePublicSettings } from "@/lib/api/settings";
+import { taxesIncluded } from "@/lib/public-settings-format";
+import { cartLineBlocked } from "@/lib/contact-validation";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -23,9 +27,10 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const navigate = useNavigate();
+  const { data: publicSettings } = usePublicSettings();
   const lines = useCart((s) => s.items);
   const productIds = useMemo(() => lines.map((l) => l.productId), [lines]);
-  const { products: cartProducts } = useProductsByIds(productIds);
+  const { products: cartProducts } = useProductsByIds(productIds, true);
   const productById = useMemo(
     () => new Map<string, Product>(cartProducts.map((p) => [p.id, p])),
     [cartProducts]
@@ -38,7 +43,12 @@ function CartPage() {
   const discountPct = useCheckout((s) => s.discountPct);
   const applyCoupon = useCheckout((s) => s.applyCoupon);
   const removeCoupon = useCheckout((s) => s.removeCoupon);
+  const refreshCart = useCart((s) => s.refresh);
   const [coupon, setCoupon] = useState(couponCode ?? "");
+
+  useEffect(() => {
+    void refreshCart();
+  }, [refreshCart]);
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
 
 
@@ -58,6 +68,7 @@ function CartPage() {
   };
 
   const lineSoldOut = (l: CartItem) => {
+    if (cartLineBlocked(l.issue)) return true;
     const product = lineProduct(l);
     if (!product) return false;
     if (isOutOfStock(product)) return true;
@@ -74,11 +85,24 @@ function CartPage() {
   };
 
   const goToCheckout = () => {
-    if (hasSoldOut) {
-      toast.error("Some items are out of stock. Remove or change them before checkout.");
-      return;
-    }
-    navigate({ to: "/checkout/information" });
+    void (async () => {
+      await refreshCart();
+      const latest = useCart.getState().items;
+      const products = await fetchProductsByIds(latest.map((l) => l.productId), true);
+      const byId = new Map(products.map((p) => [p.id, p]));
+      const blocked = latest.some((l) => {
+        if (cartLineBlocked(l.issue)) return true;
+        const product = byId.get(l.productId);
+        if (!product || !l.size) return false;
+        return getSizeAvailability(product)[l.size] === false;
+      });
+      if (blocked) {
+        toast.error("Some items are out of stock. Remove or change them before checkout.");
+        return;
+      }
+      await prefillCheckoutDefaultAddress();
+      void navigate({ to: "/checkout/information" });
+    })();
   };
 
   const changeSize = (l: (typeof lines)[number], nextSize: string) => {
@@ -227,6 +251,7 @@ function CartPage() {
                   {discount > 0 && <div className="flex justify-between text-foreground font-bold"><span>Discount ({couponCode})</span><span>- {naira(discount)}</span></div>}
                   <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span className="text-muted-foreground">Calculated at next step</span></div>
                   <div className="flex justify-between pt-2 border-t border-border font-semibold text-[15px]"><span>Total</span><span>{naira(total)}</span></div>
+                  {taxesIncluded(publicSettings) ? <p className="text-[11px] text-muted-foreground">Prices include 7.5% VAT.</p> : null}
                 </div>
 
                 <div className="space-y-1 max-w-md">

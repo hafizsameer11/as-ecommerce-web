@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { heroSlides } from "@/lib/mock-data";
 import { buttonTap } from "@/lib/motion";
@@ -9,13 +9,31 @@ export function HeroCarousel({ compact = false, fullScreen = false }: { compact?
   const catalogV = useCatalogVersion((s) => s.v);
   void catalogV;
   const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const dragX = useRef<number | null>(null);
   const count = heroSlides.length;
 
   useEffect(() => {
-    if (count === 0) return;
+    if (count === 0 || paused) return;
     const id = setInterval(() => setI((v) => (v + 1) % count), 5500);
     return () => clearInterval(id);
-  }, [count]);
+  }, [count, paused]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    dragX.current = e.clientX;
+    setPaused(true);
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (dragX.current == null || count < 2) {
+      setPaused(false);
+      return;
+    }
+    const dx = e.clientX - dragX.current;
+    dragX.current = null;
+    if (dx > 40) setI((v) => (v - 1 + count) % count);
+    else if (dx < -40) setI((v) => (v + 1) % count);
+    setPaused(false);
+  };
 
   if (count === 0) {
     return (
@@ -43,6 +61,9 @@ export function HeroCarousel({ compact = false, fullScreen = false }: { compact?
             ? "h-[230px] md:h-[320px] rounded-xl"
             : "h-[420px] md:h-[560px] rounded-xl"
       }`}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => { dragX.current = null; setPaused(false); }}
     >
       <AnimatePresence mode="wait">
         <motion.div

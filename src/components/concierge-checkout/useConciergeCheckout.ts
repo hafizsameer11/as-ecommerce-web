@@ -69,6 +69,7 @@ export async function payConciergeCart(opts: {
   }
 
   const dueKobo =
+    payable.quote?.amountDueNow ??
     payable.quote?.amountDue ??
     payable.quote?.deposit ??
     (payable.statusKey === "approved" ? payable.quote?.amountDue : undefined) ??

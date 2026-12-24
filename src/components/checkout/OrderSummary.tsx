@@ -8,7 +8,7 @@ import { formatCartSize, getProductSizeLabel } from "@/lib/shop-data";
 import { useProductsByIds } from "@/lib/catalog-product-cache";
 import { PaymentBrandLogos } from "./PaymentBrandLogos";
 import { usePublicSettings } from "@/lib/api/settings";
-import { freeShippingThresholdNaira, returnWindowDays } from "@/lib/public-settings-format";
+import { freeShippingThresholdNaira, returnWindowDays, taxesIncluded } from "@/lib/public-settings-format";
 
 
 export function OrderSummary({
@@ -45,6 +45,7 @@ export function OrderSummary({
   const returnDays = returnWindowDays(publicSettings);
   const freeShippingDetail = `On orders over ${naira(freeShipThreshold)}`;
   const returnsDetail = `${returnDays}-day return or exchange on eligible items.`;
+  const vatNote = taxesIncluded(publicSettings) ? "Prices include 7.5% VAT." : null;
 
   return (
     <div className={variant === "sidebar" ? "bg-muted/40 border border-border rounded-md p-3 space-y-2.5 md:space-y-3" : "space-y-2.5 md:space-y-3"}>
@@ -117,6 +118,7 @@ export function OrderSummary({
           <span className="font-sans font-bold text-[15px]">Total</span>
           <span className="font-semibold text-base">{naira(total)}</span>
         </div>
+        {vatNote ? <p className="text-[11px] text-muted-foreground">{vatNote}</p> : null}
       </div>
 
       {discount > 0 && (

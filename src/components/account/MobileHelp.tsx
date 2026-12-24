@@ -7,6 +7,8 @@ import { MobileShell } from "@/components/shell/MobileShell";
 import { heroBanner, supportChannels, satisfactionBanner } from "./helpData";
 import { useStoreFaqs } from "@/lib/faq-store";
 import { fadeInUp, staggerContainer, staggerItem } from "@/lib/motion";
+import { usePublicSettings } from "@/lib/api/settings";
+import { storeProfileContact } from "@/lib/public-settings-format";
 
 export function MobileHelp() {
   const nav = useNavigate();
@@ -16,10 +18,27 @@ export function MobileHelp() {
   );
   const hydrateFaqs = useStoreFaqs((s) => s.hydrate);
   const faqItems = useStoreFaqs((s) => s.items);
+  const { data: publicSettings } = usePublicSettings();
+  const contact = storeProfileContact(publicSettings);
   useEffect(() => {
     void hydrate();
     void hydrateFaqs();
   }, [hydrate, hydrateFaqs]);
+  const openChannel = (id: string) => {
+    if (id === "whatsapp") {
+      window.open(contact.whatsappUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (id === "email") {
+      window.location.href = contact.mailtoUrl;
+      return;
+    }
+    if (id === "phone") {
+      window.location.href = contact.telUrl;
+      return;
+    }
+    void nav({ to: "/account/help/contact" });
+  };
   return (
     <MobileShell activeBottom="account" headerVariant="account" showTopTabs={false}>
       {/* Sub header: back + title */}
@@ -92,7 +111,7 @@ export function MobileHelp() {
                 key={c.id}
                 variants={staggerItem}
                 whileTap={{ scale: 0.99 }}
-                onClick={() => nav({ to: "/account/help/contact" })}
+                onClick={() => openChannel(c.id)}
                 className={`w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-muted/20 transition-colors ${
                   idx !== supportChannels.length - 1 ? "border-b border-border" : ""
                 }`}

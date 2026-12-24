@@ -30,6 +30,7 @@ add(["Home", "HOME"], { kind: "route", to: "/" });
 add(["Shop", "SHOP"], { kind: "route", to: "/shop" });
 add(["New & Trending", "New", "New In", "Trending", "Trending Now"], { kind: "route", to: "/trending" });
 add(["New Arrivals"], { kind: "route", to: "/new-arrivals" });
+add(["Back in Stock", "Restocked", "Shop Restocks"], { kind: "route", to: "/restocked" });
 add(["Brands", "Shop by Brand", "All Brands"], { kind: "route", to: "/brands" });
 add(["Best Sellers"], { kind: "route", to: "/best-sellers" });
 add(["Coming Soon", "Coming Soon & Reservations", "Drops", "Upcoming Drops", "My Reservations", "Reservations"], { kind: "route", to: "/coming-soon" });
@@ -39,7 +40,8 @@ add(["Categories", "CATEGORIES", "Browse", "Browse All"], { kind: "route", to: "
 add(["Fashion Concierge", "CONCIERGE SERVICE", "Concierge Service", "Concierge"], { kind: "route", to: "/concierge-service" });
 add(["Concierge Categories"], { kind: "route", to: "/concierge-categories" });
 add(["How It Works", "HOW IT WORKS"], { kind: "route", to: "/how-it-works" });
-add(["Track Request", "TRACK REQUEST", "Track", "Track Order"], { kind: "route", to: "/track-request" });
+add(["Track Request", "TRACK REQUEST", "Track"], { kind: "route", to: "/track-request" });
+add(["Track Order", "Track Your Order"], { kind: "route", to: "/customer-care/track-order" });
 add(["Start Request", "Request", "Submit Custom Request", "Start Your Request", "START YOUR REQUEST NOW"], { kind: "route", to: "/start-request" });
 add(["Track My Request"], { kind: "route", to: "/track-request" });
 

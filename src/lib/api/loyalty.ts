@@ -230,7 +230,7 @@ export type ApiConciergeRequest = {
   cartStatus?: string;
   statusNote?: string;
   price?: number | null;
-  quote?: { id: string; number?: string; total?: number; deposit?: number; amountDue?: number; status?: string } | null;
+  quote?: { id: string; number?: string; total?: number; deposit?: number; amountDue?: number; amountDueNow?: number; status?: string } | null;
   unread?: number;
   createdAt: string;
   updatedAt?: string;

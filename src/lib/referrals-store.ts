@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { loyaltyApi, koboToNaira, type MyReferrals } from "@/lib/api/loyalty";
+import { storefrontReferralLink } from "@/lib/referral-code";
 
 export type ReferralFriend = {
   name: string;
@@ -48,7 +49,7 @@ export const useMyReferrals = create<ReferralsState>()((set) => ({
       set({
         enabled: data.enabled,
         code: data.code,
-        link: data.link,
+        link: storefrontReferralLink(data.code, data.link),
         headline: data.headline || "Share ASL. Earn credits.",
         subhead: data.subhead || data.advocateReward?.label || "Invite friends and earn rewards.",
         stats: {

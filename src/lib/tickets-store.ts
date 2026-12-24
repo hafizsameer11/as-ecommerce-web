@@ -146,7 +146,8 @@ export const useTickets = create<State>()((set, get) => ({
       return ticket;
     } catch (err) {
       console.warn("[tickets] getTicket failed", err);
-      return get().tickets.find((t) => t.id === id) ?? null;
+      const key = id.trim().toLowerCase();
+      return get().tickets.find((t) => t.id === id || t.number.toLowerCase() === key) ?? null;
     }
   },
   createFromCustomer: async (input) => {

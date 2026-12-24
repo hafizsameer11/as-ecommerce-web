@@ -78,7 +78,7 @@ function ResetPasswordPage() {
       </div>
       {!token && (
         <p className="text-[12px] text-rose-600">
-          This page needs a valid reset token from your email. Request a new link from sign in → Forgot password.
+          Request a 6-digit reset code from Sign in → Forgot password, then set a new password.
         </p>
       )}
       <div className="relative">

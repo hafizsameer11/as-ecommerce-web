@@ -208,7 +208,20 @@ export function BrandDirectory({
                       className="block border border-border rounded-lg overflow-hidden bg-background hover:border-ink transition-colors"
                     >
                       <div className="aspect-[4/3] bg-[#f2f2f2] grid place-items-center p-4">
-                        <img src={b.sample.image} alt={b.name} className="max-h-full max-w-full object-contain" loading="lazy" />
+                        {b.sample.image ? (
+                          <img
+                            src={b.sample.image}
+                            alt={b.name}
+                            className="max-h-full max-w-full object-contain"
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                              const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
+                              if (fallback) fallback.style.display = "block";
+                            }}
+                          />
+                        ) : null}
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground" style={{ display: b.sample.image ? "none" : "block" }}>{b.name}</span>
                       </div>
                       <div className="px-3 py-2.5">
                         {cardTag && (

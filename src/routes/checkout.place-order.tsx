@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { toast, Toaster } from "sonner";
 import { Mail, Phone, Bell, Truck, Building2, MapPin, Tag, Lock, ArrowLeft, ShieldCheck, Edit3 } from "lucide-react";
 import { CheckoutPage } from "@/components/checkout/CheckoutPage";
+import { CheckoutAuthGate } from "@/components/checkout/CheckoutAuthGate";
 import { naira } from "@/components/checkout/checkoutData";
-import { useCheckout, shippingFor, checkoutTotalFallback } from "@/lib/checkout-store";
+import { useCheckout, shippingFor, checkoutTotalFallback, shippingDisplay, formatCheckoutAddress } from "@/lib/checkout-store";
 import { useCart, useCartSubtotal } from "@/lib/cart-store";
 import { commerceApi } from "@/lib/api/commerce";
 import { apiBaseUrl } from "@/lib/api/client";
@@ -46,13 +47,22 @@ function PlaceOrderPage() {
     syncSession,
     getPlaceOrderIdempotencyKey,
     clearPlaceOrderIdempotencyKey,
+    pickupLocations,
+    pickupLocationId,
   } = useCheckout();
+  const pickup = pickupLocations.find((l) => l.id === pickupLocationId) ?? pickupLocations[0];
   const items = useCart((s) => s.items);
   const subtotal = useCartSubtotal();
   const discount = discountAmount > 0 ? Math.round(discountAmount) : Math.round(subtotal * (discountPct / 100));
   const shipping = shippingFor(delivery, address.state);
+  const sessionReady = useCheckout((s) => s.sessionReady);
+  const shipLabel = shippingDisplay(delivery, shipping, sessionReady);
   const displayTotal = checkoutTotalFallback(subtotal, discount, shipping);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void syncSession();
+  }, [syncSession]);
 
   const place = async () => {
     if (items.length === 0) {
@@ -63,6 +73,13 @@ function PlaceOrderPage() {
     if (busy) return;
     setBusy(true);
     try {
+      await useCart.getState().refresh();
+      const blocked = useCart.getState().items.filter((i) => i.issue === "sold_out" || i.issue === "unavailable");
+      if (blocked.length) {
+        toast.error("Some items are out of stock. Remove them before placing your order.");
+        navigate({ to: "/cart" });
+        return;
+      }
       await syncSession();
       const snap = await commerceApi.getCheckout();
       const expectedTotal = snap.totals?.total;
@@ -114,7 +131,7 @@ function PlaceOrderPage() {
   };
 
   return (
-    <>
+    <CheckoutAuthGate title="Place Order" step={5}>
       <CheckoutPage title="Place Order" step={5} showPlace>
         <div className="space-y-4">
           <div>
@@ -131,7 +148,7 @@ function PlaceOrderPage() {
           <Row title="2. Delivery Method" editTo="/checkout/information">
             <div className="flex items-center gap-2 font-semibold">
               {delivery === "ship" ? <Truck className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
-              {delivery === "ship" ? "Ship to Address" : "Pick Up In Store"} ({shipping === 0 ? "Free" : naira(shipping)})
+              {delivery === "ship" ? "Ship to Address" : "Pick Up In Store"} ({shipLabel})
             </div>
             <div className="flex items-start gap-2 pt-2 border-t border-border mt-2">
               <MapPin className="h-4 w-4 mt-0.5 text-muted-foreground" />
@@ -139,12 +156,12 @@ function PlaceOrderPage() {
                 {delivery === "ship" ? (
                   <>
                     <div className="font-semibold">{address.fullName}</div>
-                    <div className="text-[12px] text-muted-foreground">{address.address}{address.apartment ? `, ${address.apartment}` : ""}, {address.city}, {address.state}, {address.postal}, {address.country}</div>
+                    <div className="text-[12px] text-muted-foreground">{formatCheckoutAddress(address)}</div>
                   </>
                 ) : (
                   <>
-                    <div className="font-semibold">ASL ORIGINALS Lekki</div>
-                    <div className="text-[12px] text-muted-foreground">The Lennox Mall, Admiralty Way, Lekki Phase 1, Lagos, Nigeria.</div>
+                    <div className="font-semibold">{pickup?.name ?? "Pick-up store"}</div>
+                    <div className="text-[12px] text-muted-foreground">{pickup ? `${pickup.address}${pickup.city ? `, ${pickup.city}` : ""}` : "Choose a store on the information step."}</div>
                   </>
                 )}
               </div>
@@ -189,6 +206,6 @@ function PlaceOrderPage() {
         </div>
       </CheckoutPage>
       <Toaster position="top-center" />
-    </>
+    </CheckoutAuthGate>
   );
 }

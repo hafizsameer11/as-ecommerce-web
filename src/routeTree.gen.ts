@@ -27,6 +27,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as NewArrivalsRouteImport } from './routes/new-arrivals'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RestockedRouteImport } from './routes/restocked'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -52,6 +53,7 @@ import { Route as AccountSettingsRouteImport } from './routes/account.settings'
 import { Route as AccountTrackRouteImport } from './routes/account.track'
 import { Route as AccountWalletRouteImport } from './routes/account.wallet'
 import { Route as AccountWishlistRouteImport } from './routes/account.wishlist'
+import { Route as BrandsIndexRouteImport } from './routes/brands.index'
 import { Route as BrandsBrandRouteImport } from './routes/brands.$brand'
 import { Route as CheckoutConfirmationRouteImport } from './routes/checkout.confirmation'
 import { Route as CheckoutInformationRouteImport } from './routes/checkout.information'
@@ -79,6 +81,7 @@ import { Route as CustomerCareTermsOfServiceRouteImport } from './routes/custome
 import { Route as CustomerCareTrackOrderRouteImport } from './routes/customer-care.track-order'
 import { Route as DropDropIdRouteImport } from './routes/drop.$dropId'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopCategoryRouteImport } from './routes/shop.$category'
 import { Route as ShopBrowseRouteImport } from './routes/shop.browse'
@@ -94,6 +97,7 @@ import { Route as AccountOrdersIndexRouteImport } from './routes/account.orders.
 import { Route as AccountOrdersIdRouteImport } from './routes/account.orders.$id'
 import { Route as AccountPaymentMethodsIndexRouteImport } from './routes/account.payment-methods.index'
 import { Route as AccountPaymentMethodsNewRouteImport } from './routes/account.payment-methods.new'
+import { Route as AccountRequestsIndexRouteImport } from './routes/account.requests.index'
 import { Route as AccountRequestsIdRouteImport } from './routes/account.requests.$id'
 import { Route as AccountReturnsIndexRouteImport } from './routes/account.returns.index'
 import { Route as AccountReturnsIdRouteImport } from './routes/account.returns.$id'
@@ -107,6 +111,7 @@ import { Route as AccountTicketsIndexRouteImport } from './routes/account.ticket
 import { Route as AccountTicketsIdRouteImport } from './routes/account.tickets.$id'
 import { Route as AccountWalletIndexRouteImport } from './routes/account.wallet.index'
 import { Route as AccountWalletBankAccountsRouteImport } from './routes/account.wallet.bank-accounts'
+import { Route as AccountWalletHistoryRouteImport } from './routes/account.wallet.history'
 import { Route as AccountWalletTopupRouteImport } from './routes/account.wallet.topup'
 import { Route as AccountWalletWithdrawRouteImport } from './routes/account.wallet.withdraw'
 
@@ -198,6 +203,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestockedRoute = RestockedRouteImport.update({
+  id: '/restocked',
+  path: '/restocked',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -324,6 +334,11 @@ const AccountWishlistRoute = AccountWishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
   getParentRoute: () => AccountRoute,
+} as any)
+const BrandsIndexRoute = BrandsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BrandsRoute,
 } as any)
 const BrandsBrandRoute = BrandsBrandRouteImport.update({
   id: '/$brand',
@@ -467,6 +482,11 @@ const ProductIdRoute = ProductIdRouteImport.update({
   path: '/product/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -546,6 +566,11 @@ const AccountPaymentMethodsNewRoute =
     path: '/new',
     getParentRoute: () => AccountPaymentMethodsRoute,
   } as any)
+const AccountRequestsIndexRoute = AccountRequestsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AccountRequestsRoute,
+} as any)
 const AccountRequestsIdRoute = AccountRequestsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -613,6 +638,11 @@ const AccountWalletBankAccountsRoute =
     path: '/bank-accounts',
     getParentRoute: () => AccountWalletRoute,
   } as any)
+const AccountWalletHistoryRoute = AccountWalletHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AccountWalletRoute,
+} as any)
 const AccountWalletTopupRoute = AccountWalletTopupRouteImport.update({
   id: '/topup',
   path: '/topup',
@@ -643,6 +673,7 @@ export interface FileRoutesByFullPath {
   '/new-arrivals': typeof NewArrivalsRoute
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/restocked': typeof RestockedRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
   '/sign-in': typeof SignInRoute
@@ -693,10 +724,12 @@ export interface FileRoutesByFullPath {
   '/customer-care/track-order': typeof CustomerCareTrackOrderRoute
   '/drop/$dropId': typeof DropDropIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/r/$code': typeof RCodeRoute
   '/shop/$category': typeof ShopCategoryRoute
   '/shop/browse': typeof ShopBrowseRoute
   '/shop/sales': typeof ShopSalesRoute
   '/account/': typeof AccountIndexRoute
+  '/brands/': typeof BrandsIndexRoute
   '/customer-care/': typeof CustomerCareIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/account/addresses/new': typeof AccountAddressesNewRoute
@@ -714,6 +747,7 @@ export interface FileRoutesByFullPath {
   '/account/rewards/redeem': typeof AccountRewardsRedeemRoute
   '/account/tickets/$id': typeof AccountTicketsIdRoute
   '/account/wallet/bank-accounts': typeof AccountWalletBankAccountsRoute
+  '/account/wallet/history': typeof AccountWalletHistoryRoute
   '/account/wallet/topup': typeof AccountWalletTopupRoute
   '/account/wallet/withdraw': typeof AccountWalletWithdrawRoute
   '/account/addresses/': typeof AccountAddressesIndexRoute
@@ -721,6 +755,7 @@ export interface FileRoutesByFullPath {
   '/account/notifications/': typeof AccountNotificationsIndexRoute
   '/account/orders/': typeof AccountOrdersIndexRoute
   '/account/payment-methods/': typeof AccountPaymentMethodsIndexRoute
+  '/account/requests/': typeof AccountRequestsIndexRoute
   '/account/returns/': typeof AccountReturnsIndexRoute
   '/account/rewards/': typeof AccountRewardsIndexRoute
   '/account/tickets/': typeof AccountTicketsIndexRoute
@@ -730,7 +765,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/best-sellers': typeof BestSellersRoute
-  '/brands': typeof BrandsRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRouteWithChildren
   '/coming-soon': typeof ComingSoonRoute
@@ -743,6 +777,7 @@ export interface FileRoutesByTo {
   '/new-arrivals': typeof NewArrivalsRoute
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/restocked': typeof RestockedRoute
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
   '/splash': typeof SplashRoute
@@ -753,7 +788,6 @@ export interface FileRoutesByTo {
   '/account/details': typeof AccountDetailsRoute
   '/account/feedback': typeof AccountFeedbackRoute
   '/account/referrals': typeof AccountReferralsRoute
-  '/account/requests': typeof AccountRequestsRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/account/settings': typeof AccountSettingsRoute
   '/account/track': typeof AccountTrackRoute
@@ -784,10 +818,12 @@ export interface FileRoutesByTo {
   '/customer-care/track-order': typeof CustomerCareTrackOrderRoute
   '/drop/$dropId': typeof DropDropIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/r/$code': typeof RCodeRoute
   '/shop/$category': typeof ShopCategoryRoute
   '/shop/browse': typeof ShopBrowseRoute
   '/shop/sales': typeof ShopSalesRoute
   '/account': typeof AccountIndexRoute
+  '/brands': typeof BrandsIndexRoute
   '/customer-care': typeof CustomerCareIndexRoute
   '/shop': typeof ShopIndexRoute
   '/account/addresses/new': typeof AccountAddressesNewRoute
@@ -805,6 +841,7 @@ export interface FileRoutesByTo {
   '/account/rewards/redeem': typeof AccountRewardsRedeemRoute
   '/account/tickets/$id': typeof AccountTicketsIdRoute
   '/account/wallet/bank-accounts': typeof AccountWalletBankAccountsRoute
+  '/account/wallet/history': typeof AccountWalletHistoryRoute
   '/account/wallet/topup': typeof AccountWalletTopupRoute
   '/account/wallet/withdraw': typeof AccountWalletWithdrawRoute
   '/account/addresses': typeof AccountAddressesIndexRoute
@@ -812,6 +849,7 @@ export interface FileRoutesByTo {
   '/account/notifications': typeof AccountNotificationsIndexRoute
   '/account/orders': typeof AccountOrdersIndexRoute
   '/account/payment-methods': typeof AccountPaymentMethodsIndexRoute
+  '/account/requests': typeof AccountRequestsIndexRoute
   '/account/returns': typeof AccountReturnsIndexRoute
   '/account/rewards': typeof AccountRewardsIndexRoute
   '/account/tickets': typeof AccountTicketsIndexRoute
@@ -837,6 +875,7 @@ export interface FileRoutesById {
   '/new-arrivals': typeof NewArrivalsRoute
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/restocked': typeof RestockedRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
   '/sign-in': typeof SignInRoute
@@ -887,10 +926,12 @@ export interface FileRoutesById {
   '/customer-care/track-order': typeof CustomerCareTrackOrderRoute
   '/drop/$dropId': typeof DropDropIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/r/$code': typeof RCodeRoute
   '/shop/$category': typeof ShopCategoryRoute
   '/shop/browse': typeof ShopBrowseRoute
   '/shop/sales': typeof ShopSalesRoute
   '/account/': typeof AccountIndexRoute
+  '/brands/': typeof BrandsIndexRoute
   '/customer-care/': typeof CustomerCareIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/account/addresses/new': typeof AccountAddressesNewRoute
@@ -908,6 +949,7 @@ export interface FileRoutesById {
   '/account/rewards/redeem': typeof AccountRewardsRedeemRoute
   '/account/tickets/$id': typeof AccountTicketsIdRoute
   '/account/wallet/bank-accounts': typeof AccountWalletBankAccountsRoute
+  '/account/wallet/history': typeof AccountWalletHistoryRoute
   '/account/wallet/topup': typeof AccountWalletTopupRoute
   '/account/wallet/withdraw': typeof AccountWalletWithdrawRoute
   '/account/addresses/': typeof AccountAddressesIndexRoute
@@ -915,6 +957,7 @@ export interface FileRoutesById {
   '/account/notifications/': typeof AccountNotificationsIndexRoute
   '/account/orders/': typeof AccountOrdersIndexRoute
   '/account/payment-methods/': typeof AccountPaymentMethodsIndexRoute
+  '/account/requests/': typeof AccountRequestsIndexRoute
   '/account/returns/': typeof AccountReturnsIndexRoute
   '/account/rewards/': typeof AccountRewardsIndexRoute
   '/account/tickets/': typeof AccountTicketsIndexRoute
@@ -941,6 +984,7 @@ export interface FileRouteTypes {
     | '/new-arrivals'
     | '/onboarding'
     | '/reset-password'
+    | '/restocked'
     | '/search'
     | '/shop'
     | '/sign-in'
@@ -991,10 +1035,12 @@ export interface FileRouteTypes {
     | '/customer-care/track-order'
     | '/drop/$dropId'
     | '/product/$id'
+    | '/r/$code'
     | '/shop/$category'
     | '/shop/browse'
     | '/shop/sales'
     | '/account/'
+    | '/brands/'
     | '/customer-care/'
     | '/shop/'
     | '/account/addresses/new'
@@ -1012,6 +1058,7 @@ export interface FileRouteTypes {
     | '/account/rewards/redeem'
     | '/account/tickets/$id'
     | '/account/wallet/bank-accounts'
+    | '/account/wallet/history'
     | '/account/wallet/topup'
     | '/account/wallet/withdraw'
     | '/account/addresses/'
@@ -1019,6 +1066,7 @@ export interface FileRouteTypes {
     | '/account/notifications/'
     | '/account/orders/'
     | '/account/payment-methods/'
+    | '/account/requests/'
     | '/account/returns/'
     | '/account/rewards/'
     | '/account/tickets/'
@@ -1028,7 +1076,6 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/best-sellers'
-    | '/brands'
     | '/cart'
     | '/checkout'
     | '/coming-soon'
@@ -1041,6 +1088,7 @@ export interface FileRouteTypes {
     | '/new-arrivals'
     | '/onboarding'
     | '/reset-password'
+    | '/restocked'
     | '/search'
     | '/sign-in'
     | '/splash'
@@ -1051,7 +1099,6 @@ export interface FileRouteTypes {
     | '/account/details'
     | '/account/feedback'
     | '/account/referrals'
-    | '/account/requests'
     | '/account/security'
     | '/account/settings'
     | '/account/track'
@@ -1082,10 +1129,12 @@ export interface FileRouteTypes {
     | '/customer-care/track-order'
     | '/drop/$dropId'
     | '/product/$id'
+    | '/r/$code'
     | '/shop/$category'
     | '/shop/browse'
     | '/shop/sales'
     | '/account'
+    | '/brands'
     | '/customer-care'
     | '/shop'
     | '/account/addresses/new'
@@ -1103,6 +1152,7 @@ export interface FileRouteTypes {
     | '/account/rewards/redeem'
     | '/account/tickets/$id'
     | '/account/wallet/bank-accounts'
+    | '/account/wallet/history'
     | '/account/wallet/topup'
     | '/account/wallet/withdraw'
     | '/account/addresses'
@@ -1110,6 +1160,7 @@ export interface FileRouteTypes {
     | '/account/notifications'
     | '/account/orders'
     | '/account/payment-methods'
+    | '/account/requests'
     | '/account/returns'
     | '/account/rewards'
     | '/account/tickets'
@@ -1134,6 +1185,7 @@ export interface FileRouteTypes {
     | '/new-arrivals'
     | '/onboarding'
     | '/reset-password'
+    | '/restocked'
     | '/search'
     | '/shop'
     | '/sign-in'
@@ -1184,10 +1236,12 @@ export interface FileRouteTypes {
     | '/customer-care/track-order'
     | '/drop/$dropId'
     | '/product/$id'
+    | '/r/$code'
     | '/shop/$category'
     | '/shop/browse'
     | '/shop/sales'
     | '/account/'
+    | '/brands/'
     | '/customer-care/'
     | '/shop/'
     | '/account/addresses/new'
@@ -1205,6 +1259,7 @@ export interface FileRouteTypes {
     | '/account/rewards/redeem'
     | '/account/tickets/$id'
     | '/account/wallet/bank-accounts'
+    | '/account/wallet/history'
     | '/account/wallet/topup'
     | '/account/wallet/withdraw'
     | '/account/addresses/'
@@ -1212,6 +1267,7 @@ export interface FileRouteTypes {
     | '/account/notifications/'
     | '/account/orders/'
     | '/account/payment-methods/'
+    | '/account/requests/'
     | '/account/returns/'
     | '/account/rewards/'
     | '/account/tickets/'
@@ -1237,6 +1293,7 @@ export interface RootRouteChildren {
   NewArrivalsRoute: typeof NewArrivalsRoute
   OnboardingRoute: typeof OnboardingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RestockedRoute: typeof RestockedRoute
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRouteWithChildren
   SignInRoute: typeof SignInRoute
@@ -1251,6 +1308,7 @@ export interface RootRouteChildren {
   ConciergeSuccessRoute: typeof ConciergeSuccessRoute
   DropDropIdRoute: typeof DropDropIdRoute
   ProductIdRoute: typeof ProductIdRoute
+  RCodeRoute: typeof RCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1379,6 +1437,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restocked': {
+      id: '/restocked'
+      path: '/restocked'
+      fullPath: '/restocked'
+      preLoaderRoute: typeof RestockedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -1555,6 +1620,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/account/wishlist'
       preLoaderRoute: typeof AccountWishlistRouteImport
       parentRoute: typeof AccountRoute
+    }
+    '/brands/': {
+      id: '/brands/'
+      path: '/'
+      fullPath: '/brands/'
+      preLoaderRoute: typeof BrandsIndexRouteImport
+      parentRoute: typeof BrandsRoute
     }
     '/brands/$brand': {
       id: '/brands/$brand'
@@ -1745,6 +1817,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/': {
       id: '/shop/'
       path: '/'
@@ -1850,6 +1929,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountPaymentMethodsNewRouteImport
       parentRoute: typeof AccountPaymentMethodsRoute
     }
+    '/account/requests/': {
+      id: '/account/requests/'
+      path: '/'
+      fullPath: '/account/requests/'
+      preLoaderRoute: typeof AccountRequestsIndexRouteImport
+      parentRoute: typeof AccountRequestsRoute
+    }
     '/account/requests/$id': {
       id: '/account/requests/$id'
       path: '/$id'
@@ -1939,6 +2025,13 @@ declare module '@tanstack/react-router' {
       path: '/bank-accounts'
       fullPath: '/account/wallet/bank-accounts'
       preLoaderRoute: typeof AccountWalletBankAccountsRouteImport
+      parentRoute: typeof AccountWalletRoute
+    }
+    '/account/wallet/history': {
+      id: '/account/wallet/history'
+      path: '/history'
+      fullPath: '/account/wallet/history'
+      preLoaderRoute: typeof AccountWalletHistoryRouteImport
       parentRoute: typeof AccountWalletRoute
     }
     '/account/wallet/topup': {
@@ -2031,10 +2124,12 @@ const AccountPaymentMethodsRouteWithChildren =
 
 interface AccountRequestsRouteChildren {
   AccountRequestsIdRoute: typeof AccountRequestsIdRoute
+  AccountRequestsIndexRoute: typeof AccountRequestsIndexRoute
 }
 
 const AccountRequestsRouteChildren: AccountRequestsRouteChildren = {
   AccountRequestsIdRoute: AccountRequestsIdRoute,
+  AccountRequestsIndexRoute: AccountRequestsIndexRoute,
 }
 
 const AccountRequestsRouteWithChildren = AccountRequestsRoute._addFileChildren(
@@ -2079,6 +2174,7 @@ const AccountRewardsRouteWithChildren = AccountRewardsRoute._addFileChildren(
 
 interface AccountWalletRouteChildren {
   AccountWalletBankAccountsRoute: typeof AccountWalletBankAccountsRoute
+  AccountWalletHistoryRoute: typeof AccountWalletHistoryRoute
   AccountWalletTopupRoute: typeof AccountWalletTopupRoute
   AccountWalletWithdrawRoute: typeof AccountWalletWithdrawRoute
   AccountWalletIndexRoute: typeof AccountWalletIndexRoute
@@ -2086,6 +2182,7 @@ interface AccountWalletRouteChildren {
 
 const AccountWalletRouteChildren: AccountWalletRouteChildren = {
   AccountWalletBankAccountsRoute: AccountWalletBankAccountsRoute,
+  AccountWalletHistoryRoute: AccountWalletHistoryRoute,
   AccountWalletTopupRoute: AccountWalletTopupRoute,
   AccountWalletWithdrawRoute: AccountWalletWithdrawRoute,
   AccountWalletIndexRoute: AccountWalletIndexRoute,
@@ -2146,10 +2243,12 @@ const AccountRouteWithChildren =
 
 interface BrandsRouteChildren {
   BrandsBrandRoute: typeof BrandsBrandRoute
+  BrandsIndexRoute: typeof BrandsIndexRoute
 }
 
 const BrandsRouteChildren: BrandsRouteChildren = {
   BrandsBrandRoute: BrandsBrandRoute,
+  BrandsIndexRoute: BrandsIndexRoute,
 }
 
 const BrandsRouteWithChildren =
@@ -2248,6 +2347,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewArrivalsRoute: NewArrivalsRoute,
   OnboardingRoute: OnboardingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RestockedRoute: RestockedRoute,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRouteWithChildren,
   SignInRoute: SignInRoute,
@@ -2262,7 +2362,18 @@ const rootRouteChildren: RootRouteChildren = {
   ConciergeSuccessRoute: ConciergeSuccessRoute,
   DropDropIdRoute: DropDropIdRoute,
   ProductIdRoute: ProductIdRoute,
+  RCodeRoute: RCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

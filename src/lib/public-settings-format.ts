@@ -64,11 +64,32 @@ export function refundProcessingLabel(settings: PublicSettings | null | undefine
   return label ?? PUBLIC_SETTINGS_DEFAULTS.returns.refundProcessingDays;
 }
 
+/** `checkout.guestCheckout` from public settings (backend default: false). */
+export function guestCheckoutAllowed(settings: PublicSettings | null | undefined): boolean {
+  return section<{ guestCheckout?: boolean }>(settings, "checkout")?.guestCheckout === true;
+}
+
+export function taxesIncluded(settings: PublicSettings | null | undefined): boolean {
+  return section<{ taxesIncluded?: boolean }>(settings, "checkout")?.taxesIncluded !== false;
+}
+
+export function walletCheckoutEnabled(settings: PublicSettings | null | undefined): boolean {
+  const features = section<{ features?: Record<string, boolean> }>(settings, "app")?.features;
+  return features?.wallet !== false;
+}
+
 export function defaultDepositPct(settings: PublicSettings | null | undefined): number {
   const pct =
     section<{ depositPctDefault?: number }>(settings, "drops")?.depositPctDefault ??
     PUBLIC_SETTINGS_DEFAULTS.drops.depositPctDefault;
   return pct;
+}
+
+/** CMS banners can still mention an old deposit percent. Keep the visible copy on the charged rate. */
+export function alignDepositCopy(copy: string | null | undefined, pct: number): string | undefined {
+  if (!copy) return copy ?? undefined;
+  if (!/deposit/i.test(copy)) return copy;
+  return copy.replace(/\b\d+(?:\.\d+)?\s*%/g, `${pct}%`);
 }
 
 export function walletMinTopupNaira(settings: PublicSettings | null | undefined): number {
@@ -84,15 +105,32 @@ export function walletMinWithdrawNaira(settings: PublicSettings | null | undefin
   return koboToNaira(kobo);
 }
 
+function rateRow(label: string, feeRaw: unknown, etaRaw: unknown): DeliveryRateRow {
+  const eta = etaRaw != null && String(etaRaw).trim() ? String(etaRaw) : undefined;
+  return { label, feeNaira: koboToNaira(Number(feeRaw ?? 0)), eta };
+}
+
 export function deliveryRatesNaira(settings: PublicSettings | null | undefined): DeliveryRateRow[] {
-  return deliveryRatesRaw(settings).map((row) => {
+  const rows: DeliveryRateRow[] = [];
+  for (const row of deliveryRatesRaw(settings)) {
     const r = row as Record<string, unknown>;
-    const label = String(r.region ?? r.label ?? r.name ?? "Delivery");
-    const feeRaw = r.fee ?? r.amount ?? r.price ?? 0;
-    const feeNaira = koboToNaira(Number(feeRaw));
-    const eta = r.eta != null ? String(r.eta) : r.deliveryTime != null ? String(r.deliveryTime) : undefined;
-    return { label, feeNaira, eta };
-  });
+    const nested = Array.isArray(r.rates) ? (r.rates as Record<string, unknown>[]) : null;
+    if (nested?.length) {
+      const zone = String(r.zone ?? r.region ?? r.label ?? "Delivery");
+      for (const rate of nested) {
+        rows.push(rateRow(zone, rate.fee ?? rate.amount ?? rate.price, rate.eta ?? rate.deliveryTime));
+      }
+      continue;
+    }
+    rows.push(
+      rateRow(
+        String(r.region ?? r.zone ?? r.label ?? r.name ?? "Delivery"),
+        r.fee ?? r.amount ?? r.price,
+        r.eta ?? r.deliveryTime,
+      ),
+    );
+  }
+  return rows;
 }
 
 export function deliveryEtaSummary(settings: PublicSettings | null | undefined): string {

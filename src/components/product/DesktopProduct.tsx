@@ -10,7 +10,7 @@ import { DropReserveBlock } from "@/components/product/DropReserveBlock";
 import type { Drop } from "@/lib/coming-soon";
 import {
   formatNaira, isConciergeProduct, isPriceOnRequest, getProductGallery,
-  getProductCopy, getProductRating, getSaleInfo, getSizeAvailability, getProductSizeLabel, isOutOfStock, type Product,
+  getProductCopy, getProductRating, getSaleInfo, getSizeAvailability, getProductSizeLabel, isOutOfStock, qtyCapMessage, type Product,
 } from "@/lib/shop-data";
 import { buttonTap } from "@/lib/motion";
 import { useCart } from "@/lib/cart-store";
@@ -47,6 +47,7 @@ export function DesktopProduct({ product, forceConcierge = false, drop }: { prod
   const notifyAdd = useNotify((s) => s.add);
   const notifyRemove = useNotify((s) => s.remove);
   const [activeImg, setActiveImg] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const [qty, setQty] = useState(1);
   const [requestBusy, setRequestBusy] = useState(false);
   const por = !drop && isPriceOnRequest(product);
@@ -154,10 +155,25 @@ export function DesktopProduct({ product, forceConcierge = false, drop }: { prod
                   <Share className="h-4 w-4 text-ink" strokeWidth={1.5} />
                 </button>
                 <img src={gallery[activeImg]} alt={product.name} className="absolute inset-0 w-full h-full object-contain p-8" />
-                <button className="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-white shadow-sm grid place-items-center" aria-label="Zoom">
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  className="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-white shadow-sm grid place-items-center"
+                  aria-label="Zoom"
+                >
                   <ZoomIn className="h-4 w-4 text-ink" strokeWidth={1.5} />
                 </button>
               </div>
+              {zoomOpen && gallery[activeImg] ? (
+                <button
+                  type="button"
+                  className="fixed inset-0 z-[80] bg-black/90 grid place-items-center p-8"
+                  onClick={() => setZoomOpen(false)}
+                  aria-label="Close zoom"
+                >
+                  <img src={gallery[activeImg]} alt={product.name} className="max-h-full max-w-full object-contain" />
+                </button>
+              ) : null}
             </div>
 
             {/* Tabs - directly under image section */}
@@ -361,6 +377,31 @@ export function DesktopProduct({ product, forceConcierge = false, drop }: { prod
                 )
               )}
 
+              {!concierge && !drop && (
+                <div className="mt-6 flex items-center gap-4">
+                  <span className="text-[12px] font-semibold text-ink">Quantity</span>
+                  <div className="flex items-center border border-border rounded-[3px] overflow-hidden">
+                    <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="h-10 w-10 grid place-items-center hover:bg-muted">
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <div className="h-10 w-12 grid place-items-center text-[13px] font-semibold border-x border-border">{qty}</div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const msg = qtyCapMessage(product, selectedSize, qty + 1);
+                        if (msg) {
+                          toast.error(msg);
+                          return;
+                        }
+                        setQty(qty + 1);
+                      }}
+                      className="h-10 w-10 grid place-items-center hover:bg-muted"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {drop ? (
                 <DropReserveBlock drop={drop} product={product} size={selectedSize} color={selectedColor} />
@@ -373,7 +414,14 @@ export function DesktopProduct({ product, forceConcierge = false, drop }: { prod
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <div className="h-10 w-12 grid place-items-center text-[13px] font-semibold border-x border-border">{qty}</div>
-                      <button onClick={() => setQty(qty + 1)} className="h-10 w-10 grid place-items-center hover:bg-muted">
+                      <button onClick={() => {
+                        const msg = qtyCapMessage(product, selectedSize, qty + 1);
+                        if (msg) {
+                          toast.error(msg);
+                          return;
+                        }
+                        setQty(qty + 1);
+                      }} className="h-10 w-10 grid place-items-center hover:bg-muted">
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>

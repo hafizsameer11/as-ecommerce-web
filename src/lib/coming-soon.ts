@@ -29,6 +29,7 @@ export const balanceFor = (price: number, pct?: number) => price - depositFor(pr
 
 let cache: Drop[] = [];
 let hydrated = false;
+let lastError: string | null = null;
 let inflight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
@@ -75,18 +76,27 @@ function mapDrop(d: ApiDrop): Drop {
   };
 }
 
-export async function hydrateDrops() {
-  if (hydrated) return;
+export function dropsHydrated() {
+  return hydrated;
+}
+
+export function dropsError() {
+  return lastError;
+}
+
+export async function hydrateDrops(force = false) {
+  if (hydrated && !force) return;
   if (inflight) return inflight;
   inflight = (async () => {
     try {
       const rows = await loyaltyApi.listDrops();
       cache = rows.map(mapDrop);
       hydrated = true;
+      lastError = null;
       notify();
     } catch (err) {
       console.warn("[drops] hydrate failed", err);
-      hydrated = true;
+      lastError = err instanceof Error ? err.message : "Could not load drops";
       notify();
     } finally {
       inflight = null;

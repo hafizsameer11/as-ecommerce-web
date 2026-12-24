@@ -43,7 +43,7 @@ export function DesktopRewards() {
           </motion.div>
 
           <motion.div initial="hidden" animate="visible" variants={fadeInUp} className="rounded-xl border border-border bg-card p-5 grid grid-cols-2 gap-8 divide-x divide-border">
-            <button onClick={() => nav({ to: "/account/rewards/redeem" })} className="flex items-center gap-5 text-left">
+            <button onClick={() => nav({ to: "/account/benefits" })} className="flex items-center gap-5 text-left">
               <div className="h-14 w-14 rounded-full bg-gold/15 grid place-items-center text-gold shrink-0">
                 <Star className="h-6 w-6 fill-gold" strokeWidth={1.5} />
               </div>
@@ -56,7 +56,7 @@ export function DesktopRewards() {
                 <div className="text-[12px] text-foreground/80 font-semibold mt-2 flex items-center gap-1">How points work <ChevronRight className="h-3 w-3" /></div>
               </div>
             </button>
-            <button onClick={() => nav({ to: "/account/rewards/redeem" })} className="flex items-center gap-5 pl-8 text-left">
+            <button onClick={() => nav({ to: "/account/wallet" })} className="flex items-center gap-5 pl-8 text-left">
               <div className="h-14 w-14 rounded-full bg-muted grid place-items-center shrink-0">
                 <Wallet className="h-6 w-6" strokeWidth={1.5} />
               </div>

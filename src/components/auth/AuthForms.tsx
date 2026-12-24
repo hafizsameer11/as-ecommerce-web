@@ -5,6 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Mail, Lock, User, Phone } from "lucide-react";
 import { useAuth, type AuthMode } from "@/lib/auth-store";
 import { storeAuthApi } from "@/lib/api/auth";
+import { setRememberSession } from "@/lib/api/client";
+import { usePublicSettings } from "@/lib/api/settings";
+import { guestCheckoutAllowed } from "@/lib/public-settings-format";
 
 export type { AuthMode };
 
@@ -44,15 +47,26 @@ export function AuthPanel({
 }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState(initialEmail ?? "");
+  const [otpPurpose, setOtpPurpose] = useState<"verify_email" | "reset_password">("verify_email");
+  const [resetToken, setResetToken] = useState<string | null>(null);
   const signIn = useAuth((s) => s.signIn);
   const register = useAuth((s) => s.register);
   const isLoggedIn = useAuth((s) => s.isLoggedIn);
   const twoFactorChallenge = useAuth((s) => s.twoFactorChallenge);
+  const pendingVerifyEmail = useAuth((s) => s.pendingVerifyEmail);
   const completeTwoFactor = useAuth((s) => s.completeTwoFactor);
   const cancelTwoFactor = useAuth((s) => s.cancelTwoFactor);
+  const { data: publicSettings } = usePublicSettings();
+  const guestOk = showGuest && guestCheckoutAllowed(publicSettings);
+  useEffect(() => {
+    if (pendingVerifyEmail) {
+      setEmail(pendingVerifyEmail);
+      setOtpPurpose("verify_email");
+      setMode("otp");
+    }
+  }, [pendingVerifyEmail]);
 
   useEffect(() => {
-    // Register creates a session immediately; keep the panel open for email OTP.
     if (isLoggedIn && onDone && mode !== "otp") onDone();
   }, [isLoggedIn, onDone, mode]);
 
@@ -86,16 +100,18 @@ export function AuthPanel({
           ) : mode === "signin" ? (
             <SignInForm
               initialEmail={email}
-              onSubmit={async (email, password) => {
+              onSubmit={async (email, password, remember) => {
                 try {
+                  setRememberSession(remember);
                   const user = await signIn(email, password);
                   if (user) toast.success("Welcome back");
+                  else if (useAuth.getState().pendingVerifyEmail) switchMode("otp", { email });
                 } catch (err) {
                   toast.error(err instanceof Error ? err.message : "Sign in failed");
                 }
               }}
               onSwitch={switchMode}
-              showGuest={showGuest}
+              showGuest={guestOk}
             />
           ) : null}
           {!twoFactorChallenge && mode === "signup" && (
@@ -103,11 +119,6 @@ export function AuthPanel({
               onSubmit={async (data) => {
                 try {
                   await register(data);
-                  try {
-                    await storeAuthApi.requestOtp(data.email, "verify_email");
-                  } catch {
-                    /* optional verify step */
-                  }
                   switchMode("otp", { email: data.email });
                   toast.success("Account created — enter the code we emailed you");
                 } catch (err) {
@@ -122,11 +133,17 @@ export function AuthPanel({
               initialEmail={email}
               onSubmit={async (email) => {
                 try {
-                  await useAuth.getState().forgotPassword(email);
-                  toast.success("If that email exists, a reset link is on its way");
+                  const res = await useAuth.getState().forgotPassword(email);
+                  if (res.resetMethod === "otp") {
+                    setOtpPurpose("reset_password");
+                    toast.success("If that email exists, a 6-digit reset code is on its way");
+                    switchMode("otp", { email });
+                    return;
+                  }
+                  toast.success("If that email exists, a reset email is on its way");
                   switchMode("signin", { email });
                 } catch (err) {
-                  toast.error(err instanceof Error ? err.message : "Could not send reset link");
+                  toast.error(err instanceof Error ? err.message : "Could not send reset code");
                 }
               }}
               onSwitch={switchMode}
@@ -135,11 +152,26 @@ export function AuthPanel({
           {!twoFactorChallenge && mode === "otp" && (
             <OtpForm
               email={email ?? "you@example.com"}
+              purpose={otpPurpose}
               onVerified={() => {
                 toast.success("Email verified");
                 onDone?.();
               }}
-              onBack={() => switchMode("signin")}
+              onResetVerified={(token) => {
+                setResetToken(token);
+                switchMode("reset");
+              }}
+              onBack={() => switchMode(otpPurpose === "reset_password" ? "forgot" : "signin")}
+            />
+          )}
+          {!twoFactorChallenge && mode === "reset" && (
+            <ResetPasswordForm
+              token={resetToken}
+              onDone={() => {
+                toast.success("Password updated — sign in with your new password");
+                switchMode("signin", { email });
+              }}
+              onBack={() => switchMode("forgot", { email })}
             />
           )}
         </motion.div>
@@ -159,20 +191,21 @@ export function SignInForm({
   showGuest = true,
 }: {
   initialEmail?: string;
-  onSubmit: (email: string, password: string) => void | Promise<void>;
+  onSubmit: (email: string, password: string, remember: boolean) => void | Promise<void>;
   onSwitch: (m: AuthMode, opts?: { email?: string }) => void;
   showGuest?: boolean;
 }) {
   const [email, setEmail] = useState(initialEmail ?? "");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
+  const [remember, setRemember] = useState(true);
   const valid = /.+@.+\..+/.test(email) && password.length >= 4;
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return toast.error("Enter a valid email and password");
-        void onSubmit(email, password);
+        void onSubmit(email, password, remember);
       }}
       className="space-y-4"
     >
@@ -196,17 +229,21 @@ export function SignInForm({
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
-      <div className="flex items-center justify-end text-[12px]">
+      <div className="flex items-center justify-between text-[12px]">
+        <label className="inline-flex items-center gap-2">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="accent-ink" /> Remember me
+        </label>
         <button type="button" onClick={() => onSwitch("forgot", { email })} className="text-ink underline underline-offset-2">Forgot password?</button>
       </div>
       <PrimaryBtn type="submit">Sign in <ArrowRight className="h-4 w-4" /></PrimaryBtn>
       {showGuest && (
-        <Link
-          to="/"
+        <button
+          type="button"
+          onClick={() => useAuth.getState().closeLogin()}
           className="h-11 w-full rounded-md border border-border bg-white text-[12px] font-semibold uppercase tracking-widest inline-flex items-center justify-center hover:bg-muted/40"
         >
           Continue as guest
-        </Link>
+        </button>
       )}
       <p className="text-center text-[13px] text-muted-foreground">
         New to ASL?{" "}
@@ -316,21 +353,25 @@ export function ForgotForm({
           <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
         </button>
         <h1 className="font-display text-2xl font-bold">Forgot password</h1>
-        <p className="text-sm text-muted-foreground mt-1">Enter your email and we'll send a password reset link.</p>
+        <p className="text-sm text-muted-foreground mt-1">Enter your email and we'll send a 6-digit reset code.</p>
       </div>
       <Field icon={Mail} type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-      <PrimaryBtn type="submit">Send reset link <ArrowRight className="h-4 w-4" /></PrimaryBtn>
+      <PrimaryBtn type="submit">Send reset code <ArrowRight className="h-4 w-4" /></PrimaryBtn>
     </form>
   );
 }
 
 export function OtpForm({
   email,
+  purpose = "verify_email",
   onVerified,
+  onResetVerified,
   onBack,
 }: {
   email: string;
+  purpose?: "verify_email" | "reset_password";
   onVerified: () => void;
+  onResetVerified?: (token: string) => void;
   onBack: () => void;
 }) {
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
@@ -375,7 +416,14 @@ export function OtpForm({
         if (!complete) return toast.error("Enter the 6-digit code");
         void (async () => {
           try {
-            await storeAuthApi.verifyOtp(email, code, "verify_email");
+            if (purpose === "reset_password") {
+              const res = await storeAuthApi.verifyOtp(email, code, "reset_password");
+              const token = "resetToken" in res ? res.resetToken : undefined;
+              if (!token) throw new Error("Could not verify that reset code");
+              onResetVerified?.(token);
+              return;
+            }
+            await useAuth.getState().verifyEmailOtp(email, code);
             onVerified();
           } catch (err) {
             toast.error(err instanceof Error ? err.message : "Invalid code");
@@ -388,7 +436,7 @@ export function OtpForm({
         <button type="button" onClick={onBack} className="text-[12px] text-muted-foreground inline-flex items-center gap-1 mb-3">
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
-        <h1 className="font-display text-2xl font-bold">Verify your email</h1>
+        <h1 className="font-display text-2xl font-bold">{purpose === "reset_password" ? "Enter reset code" : "Verify your email"}</h1>
         <p className="text-sm text-muted-foreground mt-1">
           We sent a 6-digit code to <span className="text-ink font-medium">{email}</span>. Enter it below to continue.
         </p>
@@ -417,7 +465,7 @@ export function OtpForm({
             onClick={() => {
               void (async () => {
                 try {
-                  await storeAuthApi.requestOtp(email, "verify_email");
+                  await storeAuthApi.requestOtp(email, purpose);
                   setCooldown(30);
                   toast.success("New code sent");
                 } catch (err) {
@@ -431,6 +479,49 @@ export function OtpForm({
           </button>
         )}
       </div>
+    </form>
+  );
+}
+
+export function ResetPasswordForm({
+  token,
+  onDone,
+  onBack,
+}: {
+  token: string | null;
+  onDone: () => void;
+  onBack: () => void;
+}) {
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!token) return toast.error("Verify the reset code first");
+        if (password.length < 8) return toast.error("Password must be at least 8 characters");
+        if (password !== confirm) return toast.error("Passwords do not match");
+        void (async () => {
+          try {
+            await storeAuthApi.resetPassword(token, password);
+            onDone();
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Could not reset password");
+          }
+        })();
+      }}
+      className="space-y-5"
+    >
+      <div>
+        <button type="button" onClick={onBack} className="text-[12px] text-muted-foreground inline-flex items-center gap-1 mb-3">
+          <ArrowLeft className="h-3.5 w-3.5" /> Back
+        </button>
+        <h1 className="font-display text-2xl font-bold">Set a new password</h1>
+        <p className="text-sm text-muted-foreground mt-1">Choose a new password for your ASL account.</p>
+      </div>
+      <Field icon={Lock} type="password" placeholder="New password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+      <Field icon={Lock} type="password" placeholder="Confirm password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+      <PrimaryBtn type="submit">Update password <ArrowRight className="h-4 w-4" /></PrimaryBtn>
     </form>
   );
 }

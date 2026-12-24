@@ -63,6 +63,8 @@ export const sideNavSections: MenuSection[] = [
       { id: "wishlist", label: "Wishlist", desc: "", Icon: Heart, to: "/account/wishlist" },
       { id: "coming-soon", label: "Coming Soon & Reservations", desc: "", Icon: Clock, to: "/coming-soon" },
       { id: "returns", label: "Returns & Exchanges", desc: "", Icon: RefreshCw, to: "/account/returns" },
+      { id: "return-policy", label: "Return Policy", desc: "", Icon: FileText, to: "/account/returns/policy" },
+      { id: "returns-how", label: "How it works", desc: "", Icon: Info, to: "/account/returns/how-it-works" },
       { id: "notifications", label: "Notifications", desc: "", Icon: Bell, to: "/account/notifications" },
 
     ],

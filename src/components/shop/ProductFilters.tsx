@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { categories, subCategories, sizes, colorOptions, priceRanges, availabilityOptions, brands } from "@/lib/shop-data";
+import { catalogApi } from "@/lib/api/catalog";
 
 export type FilterState = {
   categories: string[];
@@ -94,6 +95,15 @@ export function ProductFilters({
   activeCategory?: string;
   showReset?: boolean;
 }) {
+  const [sizeOptions, setSizeOptions] = useState(sizes);
+  const [sizesLoading, setSizesLoading] = useState(true);
+  useEffect(() => {
+    void catalogApi.facets().then((f) => {
+      const next = (f.sizes ?? []).map((s) => s.size).filter(Boolean);
+      if (next.length) setSizeOptions(next);
+    }).catch(() => undefined).finally(() => setSizesLoading(false));
+  }, []);
+
   const toggle = (key: keyof FilterState, value: string) => {
     const arr = filters[key] as string[];
     onChange({ ...filters, [key]: arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value] });
@@ -157,8 +167,9 @@ export function ProductFilters({
       </FilterSection>
 
       <FilterSection title="Size">
+        {sizesLoading ? <div className="text-[11px] text-muted-foreground mb-2">Loading sizes…</div> : null}
         <div className="grid grid-cols-3 gap-2">
-          {sizes.map((s) => (
+          {sizeOptions.map((s) => (
             <button
               key={s}
               onClick={() => toggle("sizes", s)}

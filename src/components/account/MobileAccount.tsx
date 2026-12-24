@@ -28,7 +28,7 @@ import { useClubRewards } from "./rewardsData";
 import { useWallet } from "@/lib/wallet-store";
 import { formatNaira, orderStatusStyle } from "./ordersData";
 import { useAllOrders, useOrders } from "@/lib/orders-store";
-import { useAccountDisplayName } from "@/lib/auth-store";
+import { useAccountDisplayName, useAuth } from "@/lib/auth-store";
 import { useNotifications } from "./notificationsData";
 import { useAccountOverviewStats } from "./overviewStats";
 import aslBag from "@/assets/asl-bag.png";
@@ -49,13 +49,15 @@ export function MobileAccount() {
   const stats = useAccountOverviewStats();
   const walletBalance = useWallet((s) => s.balance);
   const hydrateWallet = useWallet((s) => s.hydrate);
+  const isLoggedIn = useAuth((s) => s.isLoggedIn);
 
   useEffect(() => {
+    if (!isLoggedIn) return;
     void hydrateWallet();
     void hydrate();
     void hydrateNotifs();
     void hydrateOrders();
-  }, [hydrate, hydrateNotifs, hydrateOrders, hydrateWallet]);
+  }, [hydrate, hydrateNotifs, hydrateOrders, hydrateWallet, isLoggedIn]);
 
   const tierPct = Math.min(
     100,

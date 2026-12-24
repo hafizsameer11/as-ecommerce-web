@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { commerceApi, koboToNaira, type CheckoutSnapshot } from "@/lib/api/commerce";
+import { commerceApi, koboToNaira, type CheckoutSnapshot, type PickupLocation } from "@/lib/api/commerce";
 
 export type DeliveryMethod = "ship" | "pickup";
 export type PaymentMethod = "paystack" | "bank" | "card";
@@ -14,6 +14,13 @@ export type CheckoutAddress = {
   postal: string;
   country: string;
 };
+
+export function formatCheckoutAddress(address: CheckoutAddress): string {
+  return [address.address, address.apartment, address.city, address.state, address.postal, address.country]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
+}
 
 export type CheckoutContact = {
   email: string;
@@ -32,17 +39,25 @@ type CheckoutState = {
   discountPct: number;
   discountAmount: number;
   shippingAmount: number;
+  shippingQuoted: boolean;
+  shipFeeAmount: number;
+  shipFeeQuoted: boolean;
   subtotalAmount: number;
   totalAmount: number;
   shippingRateId: string | null;
   pickupLocationId: string | null;
   shippingOptions: unknown[];
-  pickupLocations: unknown[];
+  pickupLocations: PickupLocation[];
+  useWallet: boolean;
+  walletApplied: number;
+  sessionReady: boolean;
   placeOrderIdempotencyKey: string | null;
   setContact: (patch: Partial<CheckoutContact>) => void;
   setAddress: (patch: Partial<CheckoutAddress>) => void;
   setDelivery: (m: DeliveryMethod) => void;
   setPayment: (m: PaymentMethod) => void;
+  setPickupLocationId: (id: string) => void;
+  setUseWallet: (on: boolean) => void;
   applyCoupon: (code: string) => Promise<{ ok: boolean; pct: number; message: string }>;
   removeCoupon: () => void;
   applyGiftCard: (code: string) => Promise<{ ok: boolean; message: string }>;
@@ -65,8 +80,11 @@ function applySnapshot(
   const patch: Partial<CheckoutState> = {
     shippingOptions: snap.shippingOptions ?? get().shippingOptions,
     pickupLocations: snap.pickupLocations ?? get().pickupLocations,
+    sessionReady: true,
   };
   if (snap.session?.pickupLocationId) patch.pickupLocationId = snap.session.pickupLocationId;
+  if (snap.session?.useWallet !== undefined) patch.useWallet = !!snap.session.useWallet;
+  if (snap.totals?.walletApplied !== undefined) patch.walletApplied = koboToNaira(snap.totals.walletApplied);
   if (snap.session?.shippingRateId) patch.shippingRateId = snap.session.shippingRateId;
   if (snap.session?.couponCode !== undefined) {
     patch.coupon = snap.session.couponCode ?? null;
@@ -81,7 +99,12 @@ function applySnapshot(
     const sub = snap.totals.subtotal || 0;
     const disc = snap.totals.discount || 0;
     patch.discountAmount = koboToNaira(disc);
-    patch.shippingAmount = koboToNaira(snap.totals.shipping ?? 0);
+    patch.shippingQuoted = snap.totals.shipping != null;
+    patch.shippingAmount = snap.totals.shipping != null ? koboToNaira(snap.totals.shipping) : 0;
+    if (get().delivery === "ship" && snap.totals.shipping != null) {
+      patch.shipFeeAmount = koboToNaira(snap.totals.shipping);
+      patch.shipFeeQuoted = true;
+    }
     patch.subtotalAmount = koboToNaira(sub);
     patch.totalAmount = koboToNaira(snap.totals.total ?? 0);
     patch.discountPct = sub > 0 ? Math.round((disc / sub) * 100) : 0;
@@ -123,17 +146,43 @@ export const useCheckout = create<CheckoutState>()(
       discountPct: 0,
       discountAmount: 0,
       shippingAmount: 0,
+      shippingQuoted: false,
+      shipFeeAmount: 0,
+      shipFeeQuoted: false,
       subtotalAmount: 0,
       totalAmount: 0,
       shippingRateId: null,
       pickupLocationId: null,
       shippingOptions: [],
       pickupLocations: [],
+      useWallet: false,
+      walletApplied: 0,
+      sessionReady: false,
       placeOrderIdempotencyKey: null,
       setContact: (patch) => set((s) => ({ contact: { ...s.contact, ...patch } })),
       setAddress: (patch) => set((s) => ({ address: { ...s.address, ...patch } })),
-      setDelivery: (m) => set({ delivery: m }),
+      setDelivery: (m) => {
+        if (m === "pickup") {
+          set({ delivery: m, shippingAmount: 0, shippingQuoted: true });
+        } else {
+          const quoted = get().shipFeeQuoted;
+          set({
+            delivery: m,
+            shippingAmount: quoted ? get().shipFeeAmount : 0,
+            shippingQuoted: quoted,
+          });
+        }
+        void get().syncSession();
+      },
       setPayment: (m) => set({ payment: m }),
+      setPickupLocationId: (id) => {
+        set({ pickupLocationId: id });
+        void get().syncSession();
+      },
+      setUseWallet: (on) => {
+        set({ useWallet: on });
+        void get().syncSession();
+      },
       syncSession: async () => {
         const s = get();
         try {
@@ -175,6 +224,7 @@ export const useCheckout = create<CheckoutState>()(
             paymentMethod: mapPayment(s.payment),
             pickupLocationId: s.delivery === "pickup" ? pickupLocationId : null,
             shippingRateId: s.delivery === "ship" ? shippingRateId : null,
+            useWallet: s.useWallet,
           });
           applySnapshot(set, get, snap);
           if (pickupLocationId) set({ pickupLocationId });
@@ -242,14 +292,44 @@ export const useCheckout = create<CheckoutState>()(
         void commerceApi.removeGiftCard().catch(() => undefined);
       },
     }),
-    { name: "asl-checkout" }
+    {
+      name: "asl-checkout",
+      partialize: (s) => {
+        const { sessionReady: _ready, ...rest } = s;
+        return rest;
+      },
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        state.sessionReady = false;
+        if (state.shipFeeAmount == null) {
+          state.shipFeeAmount = state.delivery === "ship" ? (state.shippingAmount ?? 0) : 0;
+        }
+        if (state.shipFeeQuoted == null) {
+          state.shipFeeQuoted = state.delivery === "ship" ? !!state.shippingQuoted : false;
+        }
+      },
+    }
   )
 );
 
 /** Server checkout shipping (kobo→naira). Pickup is always 0. */
 export function shippingFor(delivery: DeliveryMethod, _state?: string): number {
   if (delivery === "pickup") return 0;
-  return useCheckout.getState().shippingAmount;
+  const s = useCheckout.getState();
+  if (s.delivery === "pickup") return s.shipFeeQuoted ? s.shipFeeAmount : 0;
+  return s.shippingAmount;
+}
+
+export function shippingDisplay(
+  delivery: DeliveryMethod,
+  shipping: number,
+  sessionReady: boolean,
+  shippingQuoted = useCheckout.getState().shippingQuoted,
+): string {
+  if (delivery === "pickup") return "Free";
+  if (!sessionReady || !shippingQuoted) return "Calculating…";
+  if (shipping === 0) return "Free";
+  return `₦${shipping.toLocaleString()}`;
 }
 
 export function checkoutTotalFallback(subtotal: number, discount: number, shipping: number): number {

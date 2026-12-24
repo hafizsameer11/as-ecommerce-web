@@ -29,11 +29,13 @@ export type CustomerDto = {
 };
 
 export type AuthSessionResponse = {
-  accessToken: string;
-  refreshToken: string;
-  customer: CustomerDto;
+  accessToken?: string;
+  refreshToken?: string;
+  customer?: CustomerDto;
   twoFactorRequired?: boolean;
   challenge?: string;
+  verificationRequired?: boolean;
+  email?: string;
 };
 
 export type PublicSettings = Record<string, unknown>;
@@ -47,10 +49,15 @@ export type ApiSession = {
   createdAt: string;
 };
 
-function persistSessionTokens(res: AuthSessionResponse | { accessToken: string; refreshToken: string }) {
+function persistSessionTokens(res: { accessToken?: string; refreshToken?: string }) {
   if (res.accessToken && res.refreshToken) {
     saveTokens({ accessToken: res.accessToken, refreshToken: res.refreshToken });
   }
+}
+
+/** Older APIs still issue a session before email OTP. Never keep that session. */
+export function sessionNeedsEmailVerification(res: AuthSessionResponse) {
+  return !!res.verificationRequired || res.customer?.emailVerified === false;
 }
 
 export const storeAuthApi = {
@@ -60,7 +67,7 @@ export const storeAuthApi = {
       body: { email, password },
       skipAuth: true,
     });
-    if (!res.twoFactorRequired) persistSessionTokens(res);
+    if (!res.twoFactorRequired && !sessionNeedsEmailVerification(res)) persistSessionTokens(res);
     return res;
   },
 
@@ -74,7 +81,7 @@ export const storeAuthApi = {
     return res;
   },
 
-  register: async (data: { name: string; email: string; phone?: string; password: string }) => {
+  register: async (data: { name: string; email: string; phone?: string; password: string; referralCode?: string }) => {
     const res = await apiRequest<AuthSessionResponse>("/store/auth/register", {
       method: "POST",
       body: {
@@ -82,10 +89,17 @@ export const storeAuthApi = {
         email: data.email,
         phone: data.phone || undefined,
         password: data.password,
+        referralCode: data.referralCode || undefined,
       },
       skipAuth: true,
     });
-    persistSessionTokens(res);
+    if (res.accessToken || res.refreshToken) {
+      try {
+        await apiRequest("/store/auth/logout", { method: "POST", skipAuth: true });
+      } catch {
+        saveTokens(null);
+      }
+    }
     return res;
   },
 
@@ -108,7 +122,7 @@ export const storeAuthApi = {
   },
 
   forgotPassword: (email: string) =>
-    apiRequest<{ sent: boolean }>("/store/auth/password/forgot", {
+    apiRequest<{ sent: boolean; resetMethod?: "otp" | "link" }>("/store/auth/password/forgot", {
       method: "POST",
       body: { email },
       skipAuth: true,
@@ -121,19 +135,22 @@ export const storeAuthApi = {
       skipAuth: true,
     }),
 
-  requestOtp: (target: string, purpose: "login" | "verify_email" | "verify_phone" = "verify_email") =>
+  requestOtp: (target: string, purpose: "login" | "verify_email" | "verify_phone" | "reset_password" = "verify_email") =>
     apiRequest<{ sent: boolean }>("/store/auth/otp/request", {
       method: "POST",
       body: { target, purpose },
       skipAuth: true,
     }),
 
-  verifyOtp: (target: string, code: string, purpose: "login" | "verify_email" | "verify_phone" = "verify_email") =>
-    apiRequest<AuthSessionResponse | { verified: boolean }>("/store/auth/otp/verify", {
+  verifyOtp: async (target: string, code: string, purpose: "login" | "verify_email" | "verify_phone" | "reset_password" = "verify_email") => {
+    const res = await apiRequest<AuthSessionResponse | { verified: boolean; resetToken?: string }>("/store/auth/otp/verify", {
       method: "POST",
       body: { target, purpose, code },
       skipAuth: true,
-    }),
+    });
+    if ("accessToken" in res) persistSessionTokens(res);
+    return res;
+  },
 
   me: () => apiRequest<CustomerDto>("/store/me"),
 

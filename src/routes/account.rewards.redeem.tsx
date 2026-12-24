@@ -80,8 +80,8 @@ function Redeem() {
                       <div className="text-[12px] font-bold text-gold">{NGN.format(r.cost)} pts</div>
                       <button
                         onClick={() => void redeem(r)}
-                        disabled={!canRedeem || busyId === r.id}
-                        className={`text-[12px] font-semibold px-3 py-1.5 rounded-md ${canRedeem ? "bg-ink text-white hover:bg-ink/90" : "bg-muted text-muted-foreground cursor-not-allowed"}`}
+                        disabled={busyId === r.id}
+                        className={`text-[12px] font-semibold px-3 py-1.5 rounded-md ${canRedeem ? "bg-ink text-white hover:bg-ink/90" : "bg-muted text-muted-foreground"}`}
                       >
                         {busyId === r.id ? "…" : canRedeem ? "Redeem" : "Locked"}
                       </button>

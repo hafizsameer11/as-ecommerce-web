@@ -177,7 +177,7 @@ export function MobileShop({ initialOpen }: { initialOpen?: string } = {}) {
         </motion.div>
       </div>
 
-      <div className="h-6" />
+      <div className="h-24" />
     </MobileShell>
   );
 }

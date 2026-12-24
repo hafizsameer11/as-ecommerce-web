@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { MobileShell } from "@/components/shell/MobileShell";
 import {
   formatNaira, isConciergeProduct, isPriceOnRequest, getProductGallery, getProductCopy,
-  getProductRating, getSaleInfo, getSizeAvailability, getProductSizeLabel, isOutOfStock, type Product,
+  getProductRating, getSaleInfo, getSizeAvailability, getProductSizeLabel, isOutOfStock, qtyCapMessage, type Product,
 } from "@/lib/shop-data";
 import { useRelatedProducts } from "@/lib/catalog-product-cache";
 import { buttonTap } from "@/lib/motion";
@@ -45,6 +45,8 @@ export function MobileProduct({ product, forceConcierge = false, drop }: { produ
   const notifyRemove = useNotify((s) => s.remove);
 
   const [slide, setSlide] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomScale, setZoomScale] = useState(1);
   const galleryRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -143,7 +145,11 @@ export function MobileProduct({ product, forceConcierge = false, drop }: { produ
                   src={src}
                   alt={`${product.name} ${i + 1}`}
                   draggable={false}
-                  className="w-full h-full object-contain p-6 pointer-events-none select-none"
+                  onClick={() => {
+                    setZoomScale(1);
+                    setZoomOpen(true);
+                  }}
+                  className="w-full h-full object-contain p-6 select-none"
                 />
               </div>
             ))}
@@ -156,6 +162,25 @@ export function MobileProduct({ product, forceConcierge = false, drop }: { produ
             </div>
           )}
         </div>
+        {zoomOpen && gallery[slide] ? (
+          <button
+            type="button"
+            className="fixed inset-0 z-[80] bg-black/90 grid place-items-center p-4"
+            onClick={() => setZoomOpen(false)}
+            aria-label="Close zoom"
+          >
+            <img
+              src={gallery[slide]}
+              alt={product.name}
+              className="max-h-full max-w-full object-contain transition-transform"
+              style={{ transform: `scale(${zoomScale})` }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoomScale((s) => (s >= 2 ? 1 : 2));
+              }}
+            />
+          </button>
+        ) : null}
 
         {/* Thumbnail strip below the main image */}
         {gallery.length > 1 && (
@@ -309,6 +334,31 @@ export function MobileProduct({ product, forceConcierge = false, drop }: { produ
                   <CheckCircle2 className="h-4 w-4" /> In stock and ready to ship
                 </div>
               )}
+              {!drop && (
+                <div className="flex items-center gap-4 mt-4">
+                  <span className="text-[12px] font-semibold text-ink">Qty</span>
+                  <div className="flex items-center border border-border rounded-[3px]">
+                    <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="h-10 w-10 grid place-items-center">
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <div className="h-10 w-12 grid place-items-center text-[13px] font-semibold border-x border-border">{qty}</div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const msg = qtyCapMessage(product, selectedSize, qty + 1);
+                        if (msg) {
+                          toast.error(msg);
+                          return;
+                        }
+                        setQty(qty + 1);
+                      }}
+                      className="h-10 w-10 grid place-items-center"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
 
           ) : (
@@ -341,7 +391,17 @@ export function MobileProduct({ product, forceConcierge = false, drop }: { produ
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <div className="h-10 w-12 grid place-items-center text-[13px] font-semibold border-x border-border">{qty}</div>
-                  <button onClick={() => setQty(Math.min(10, qty + 1))} className="h-10 w-10 grid place-items-center">
+                  <button
+                    onClick={() => {
+                      const msg = qtyCapMessage(product, selectedSize, qty + 1);
+                      if (msg) {
+                        toast.error(msg);
+                        return;
+                      }
+                      setQty(qty + 1);
+                    }}
+                    className="h-10 w-10 grid place-items-center"
+                  >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>

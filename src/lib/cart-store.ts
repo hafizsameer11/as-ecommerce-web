@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { commerceApi, mapCartViewToItems, getGuestToken, setGuestToken } from "@/lib/api/commerce";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api/client";
+import { getProductById, maxOrderQty, qtyCapMessage } from "@/lib/shop-data";
 
 export type CartItem = {
   id: string;
@@ -14,6 +15,7 @@ export type CartItem = {
   qty: number;
   price: number;
   image: string;
+  issue?: string | null;
 };
 
 type CartState = {
@@ -113,7 +115,12 @@ export const useCart = create<CartState>()(
           });
       },
       setQty: (id, qty) => {
-        const next = Math.max(1, Math.min(10, qty));
+        if (qty > 10) toast.error("Maximum quantity reached");
+        const line = get().items.find((x) => x.id === id);
+        const product = line ? getProductById(line.productId) : undefined;
+        const cap = product ? maxOrderQty(product, line?.size) : 10;
+        if (qty > cap) toast.error(product ? (qtyCapMessage(product, line?.size, qty) ?? "Maximum quantity reached") : "Maximum quantity reached");
+        const next = Math.max(1, Math.min(cap, qty));
         set((s) => ({
           items: s.items.map((x) => (x.id === id ? { ...x, qty: next } : x)),
         }));

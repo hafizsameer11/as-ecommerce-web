@@ -55,7 +55,7 @@ export function MobileCategory({ categoryId, initialSub }: { categoryId: string;
     };
   }, [filterOpen, sortOpen, categoryOpen]);
 
-  const { products: displayedProducts, meta } = useStoreProducts({
+  const { products: displayedProducts, meta, loading } = useStoreProducts({
     category: categoryId,
     filters,
     sort,
@@ -144,6 +144,8 @@ export function MobileCategory({ categoryId, initialSub }: { categoryId: string;
           </div>
         )}
 
+        <p className="px-4 pt-3 text-[12px] text-muted-foreground">{filteredCount} product{filteredCount === 1 ? "" : "s"}</p>
+
         {/* Filter / Sort row */}
         <div className="mt-4 flex items-center justify-between px-4 pb-3">
           <motion.button
@@ -182,11 +184,13 @@ export function MobileCategory({ categoryId, initialSub }: { categoryId: string;
           ))}
         </motion.div>
 
-        {displayedProducts.length === 0 && (
+        {loading && displayedProducts.length === 0 ? (
+          <div className="py-16 text-center text-muted-foreground text-sm px-4">Loading products…</div>
+        ) : displayedProducts.length === 0 ? (
           <div className="py-16 text-center text-muted-foreground text-sm px-4">
             No products match your filters.
           </div>
-        )}
+        ) : null}
 
         {filteredCount > 0 && (
           <div className="px-4 mt-6">

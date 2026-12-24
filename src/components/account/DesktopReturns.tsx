@@ -6,6 +6,7 @@ import { DesktopShell } from "@/components/shell/DesktopShell";
 import { AccountSidebar } from "./AccountSidebar";
 import { useReturns, returnStatsFromSettings, returnStatusStyle, ReturnStatus } from "./returnsData";
 import { usePublicSettings } from "@/lib/api/settings";
+import { refundProcessingLabel, returnWindowDays } from "@/lib/public-settings-format";
 import { fadeInUp, staggerContainer, staggerItem } from "@/lib/motion";
 
 const statLink: Record<string, string> = {
@@ -25,6 +26,8 @@ const tabs: { id: "all" | ReturnStatus; label: string }[] = [
 export function DesktopReturns() {
   const { data: publicSettings } = usePublicSettings();
   const returnStats = returnStatsFromSettings(publicSettings);
+  const returnDays = returnWindowDays(publicSettings);
+  const refundLabel = refundProcessingLabel(publicSettings);
   const returnRequests = useReturns((s) => s.returnRequests);
   const hydrate = useReturns((s) => s.hydrate);
   useEffect(() => {
@@ -143,10 +146,10 @@ export function DesktopReturns() {
                 <div className="font-display font-bold text-[15px] leading-tight">Our Return<br />& Refund Policy</div>
               </div>
               {[
-                { Icon: Package, v: "3 - 7 Days", l: "Return window" },
+                { Icon: Package, v: `${returnDays} days`, l: "Return window" },
                 { Icon: CheckCircle2, v: "Original Condition", l: "Items must be unused" },
                 { Icon: ShieldCheck, v: "Secure Process", l: "Safe & easy returns" },
-                { Icon: Clock, v: "5 - 10 Days", l: "Refund processing" },
+                { Icon: Clock, v: refundLabel, l: "Refund processing" },
               ].map((p, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <p.Icon className="h-5 w-5 text-gold" strokeWidth={1.5} />

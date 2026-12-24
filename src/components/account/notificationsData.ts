@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { Package, ShoppingBag, Tag, Crown, User, Heart, Bell, LucideIcon } from "lucide-react";
 import { cmsApi } from "@/lib/api/cms";
+import { loadTokens } from "@/lib/api/client";
 
 export type NotifCategory = "All" | "Orders" | "Offers" | "Account" | "Wishlist" | "ASL Club" | "Updates";
 export const notifCategories: NotifCategory[] = [
@@ -89,6 +90,10 @@ export const useNotifications = create<State>()((set, get) => ({
   unreadCount: 0,
   hydrated: false,
   hydrate: async () => {
+    if (!loadTokens()?.accessToken) {
+      set({ notifications: [], unreadCount: 0, hydrated: true });
+      return;
+    }
     try {
       const [{ data, meta }, unread] = await Promise.all([
         cmsApi.notifications({ page: 1 }),

@@ -157,25 +157,25 @@ export function useProductReviews(productId: string) {
     return () => {
       cancelled = true;
     };
-  }, [productId]);
+  }, [productId, pending.length]);
 
   const all = [...pending.filter((p) => !reviews.some((r) => r.id === p.id)), ...reviews];
+  const pendingOnly = pending.filter((p) => !reviews.some((r) => r.id === p.id));
+  const breakdownFromAll = () => {
+    const buckets: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    for (const r of all) buckets[r.rating] = (buckets[r.rating] ?? 0) + 1;
+    const totalAll = all.length;
+    return [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: buckets[star] ?? 0,
+      pct: totalAll ? Math.round(((buckets[star] ?? 0) / totalAll) * 100) : 0,
+    }));
+  };
   return {
     reviews: all,
     average: count ? average : all.length ? all.reduce((s, r) => s + r.rating, 0) / all.length : 0,
     count: count || all.length,
-    breakdown: distribution.length
-      ? distribution
-      : (() => {
-          const buckets: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-          for (const r of all) buckets[r.rating]++;
-          const total = all.length;
-          return [5, 4, 3, 2, 1].map((star) => ({
-            star,
-            count: buckets[star],
-            pct: total ? Math.round((buckets[star] / total) * 100) : 0,
-          }));
-        })(),
+    breakdown: pendingOnly.length || !distribution.length ? breakdownFromAll() : distribution,
     loading,
     markHelpful: (id: string) => {
       void catalogApi.markReviewHelpful(id).catch(() => undefined);

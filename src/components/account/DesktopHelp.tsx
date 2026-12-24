@@ -8,6 +8,8 @@ import { AccountSidebar } from "./AccountSidebar";
 import { heroBanner, supportChannels, supportHours, satisfactionBanner } from "./helpData";
 import { useStoreFaqs } from "@/lib/faq-store";
 import { fadeInUp, staggerContainer, staggerItem } from "@/lib/motion";
+import { usePublicSettings } from "@/lib/api/settings";
+import { storeProfileContact } from "@/lib/public-settings-format";
 
 export function DesktopHelp() {
   const nav = useNavigate();
@@ -17,10 +19,27 @@ export function DesktopHelp() {
   );
   const hydrateFaqs = useStoreFaqs((s) => s.hydrate);
   const faqItems = useStoreFaqs((s) => s.items);
+  const { data: publicSettings } = usePublicSettings();
+  const contact = storeProfileContact(publicSettings);
   useEffect(() => {
     void hydrate();
     void hydrateFaqs();
   }, [hydrate, hydrateFaqs]);
+  const openChannel = (id: string) => {
+    if (id === "whatsapp") {
+      window.open(contact.whatsappUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (id === "email") {
+      window.location.href = contact.mailtoUrl;
+      return;
+    }
+    if (id === "phone") {
+      window.location.href = contact.telUrl;
+      return;
+    }
+    void nav({ to: "/account/help/contact" });
+  };
 
   return (
     <DesktopShell active="Account">
@@ -94,7 +113,7 @@ export function DesktopHelp() {
                 <div key={c.id} className="flex flex-col">
                   <motion.button
                     variants={staggerItem}
-                    onClick={() => nav({ to: "/account/help/contact" })}
+                    onClick={() => openChannel(c.id)}
                     className="rounded-xl border border-border bg-card p-5 text-left hover:shadow-sm transition-shadow"
                   >
                     <div className={`h-12 w-12 rounded-full ${c.bg} grid place-items-center ${c.color} mb-4`}>

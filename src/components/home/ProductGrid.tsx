@@ -17,12 +17,12 @@ export function ProductGrid({
 }: {
   title?: string;
   products: TeaserProduct[];
-  viewAllTo?: "/best-sellers" | "/trending" | "/shop" | "/shop/sales";
+  viewAllTo?: string;
 }) {
   useCatalogVersion((s) => s.v);
 
   const t = title?.toLowerCase() ?? "";
-  const to = viewAllTo ?? (t.includes("best") ? "/best-sellers" : t.includes("trend") || t.includes("new") ? "/trending" : "/shop");
+  const to = viewAllTo ?? (t.includes("best") ? "/best-sellers" : t.includes("new") ? "/new-arrivals" : t.includes("trend") ? "/trending" : "/shop");
 
   const resolved = products.map((p) => resolveProduct(p)).filter((p): p is Product => !!p);
   if (resolved.length === 0) return null;

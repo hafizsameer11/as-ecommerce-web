@@ -63,6 +63,11 @@ export const useAppDownload = create<AppDownloadState>()(
       dismiss: () => set({ dismissedAt: Date.now() }),
       claim: async () => {
         try {
+          const { loadTokens } = await import("@/lib/api/client");
+          if (!loadTokens()?.accessToken) {
+            set({ claimedAt: Date.now() });
+            return null;
+          }
           const result = await appConfigStoreApi.claimDownloadOffer();
           set({ claimedAt: Date.now(), claimResult: result });
           return result;

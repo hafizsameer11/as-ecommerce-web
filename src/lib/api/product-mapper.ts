@@ -41,11 +41,13 @@ export function mapApiProduct(dto: ApiProductCard | ApiProductDetail): Product {
 
 /** Attach sizeAvailability / outOfStock on a WeakMap for helpers without changing Product type. */
 const sizeAvail = new Map<string, Record<string, boolean>>();
+const sizeStock = new Map<string, Record<string, number>>();
 const outOfStockIds = new Set<string>();
 const ratingById = new Map<string, { rating: number; reviews: number }>();
 
 export function rememberApiMeta(dto: ApiProductCard | ApiProductDetail) {
   if (dto.sizeAvailability) sizeAvail.set(dto.id, dto.sizeAvailability);
+  if (dto.sizeStock) sizeStock.set(dto.id, dto.sizeStock);
   if (dto.outOfStock) outOfStockIds.add(dto.id);
   else outOfStockIds.delete(dto.id);
   if (dto.rating && dto.rating.count > 0) {
@@ -55,6 +57,10 @@ export function rememberApiMeta(dto: ApiProductCard | ApiProductDetail) {
 
 export function getApiSizeAvailability(id: string) {
   return sizeAvail.get(id);
+}
+
+export function getApiSizeStock(id: string) {
+  return sizeStock.get(id);
 }
 
 export function isApiOutOfStock(id: string) {

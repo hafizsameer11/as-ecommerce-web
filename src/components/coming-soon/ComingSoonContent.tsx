@@ -14,6 +14,8 @@ import {
   getDrops,
   hydrateDrops,
   subscribeDrops,
+  dropsHydrated,
+  dropsError,
   type Drop,
 } from "@/lib/coming-soon";
 import { useReservations } from "@/lib/reservations-store";
@@ -367,6 +369,8 @@ export function ComingSoonContent({ compact = false }: { compact?: boolean }) {
   }, [hydrateReservations]);
 
   const drops = useMemo(() => getDrops(), [tick]);
+  const loadingDrops = !dropsHydrated() && !dropsError();
+  const dropsLoadError = dropsError();
 
   return (
     <div className="min-h-screen bg-background pb-12">
@@ -406,10 +410,26 @@ export function ComingSoonContent({ compact = false }: { compact?: boolean }) {
         <h2 className="font-display text-base font-bold uppercase tracking-widest text-ink md:text-xl">
           Upcoming Drops{" "}
           <span className="font-sans text-xs font-normal normal-case text-muted-foreground">
-            {drops.length} pieces
+            {dropsHydrated() ? `${drops.length} pieces` : "Loading…"}
           </span>
         </h2>
 
+        {loadingDrops ? (
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="aspect-[3/4] rounded-xl border border-border bg-muted/40 animate-pulse" />
+            ))}
+          </div>
+        ) : dropsLoadError ? (
+          <div className="mt-4 rounded-xl border border-border p-4 text-[13px]">
+            <p className="text-red-700">{dropsLoadError}</p>
+            <button type="button" onClick={() => void hydrateDrops(true)} className="mt-2 text-[12px] font-semibold underline">
+              Try again
+            </button>
+          </div>
+        ) : drops.length === 0 ? (
+          <p className="mt-4 text-[13px] text-muted-foreground">No upcoming drops right now.</p>
+        ) : (
         <motion.div
           variants={staggerContainer}
           initial="hidden"
@@ -420,6 +440,7 @@ export function ComingSoonContent({ compact = false }: { compact?: boolean }) {
             <DropCard key={d.id} drop={d} compact={compact} onReserve={setActive} />
           ))}
         </motion.div>
+        )}
 
         <MyReservations />
 

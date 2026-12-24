@@ -72,7 +72,7 @@ export function buildProductListQuery(opts: StoreListOptions): ProductListQuery 
   if (sub) query.subcategory = sub;
 
   if (f?.brands?.length) query.brand = f.brands.join(",");
-  if (f?.sizes?.length) query.size = f.sizes.join(",");
+  if (f?.sizes?.length) query.size = f.sizes.map((s) => s.trim()).join(",");
   if (f?.colors?.length) query.color = f.colors.join(",");
   if (f?.availability?.length) {
     query.availability = f.availability.map((a) => AVAIL_MAP[a] ?? a).join(",");

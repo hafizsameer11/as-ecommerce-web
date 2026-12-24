@@ -46,7 +46,7 @@ export function MobileRewards() {
         </Link>
 
         <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => nav({ to: "/account/rewards/redeem" })} className="rounded-lg border border-border bg-card p-2.5 text-left">
+          <button onClick={() => nav({ to: "/account/benefits" })} className="rounded-lg border border-border bg-card p-2.5 text-left">
             <div className="flex items-center gap-2">
               <div className="h-6 w-6 rounded-full bg-gold/15 grid place-items-center text-gold shrink-0">
                 <Star className="h-3.5 w-3.5 fill-gold" strokeWidth={1.5} />
@@ -59,7 +59,7 @@ export function MobileRewards() {
             <div className="text-[10px] text-foreground mt-1">≈ ₦{rewardsSummary.pointsValue.toLocaleString()}</div>
             <div className="text-[10px] font-semibold mt-1 flex items-center gap-0.5">How points work <ChevronRight className="h-2.5 w-2.5" /></div>
           </button>
-          <button onClick={() => nav({ to: "/account/rewards/redeem" })} className="rounded-lg border border-border bg-card p-2.5 text-left">
+          <button onClick={() => nav({ to: "/account/wallet" })} className="rounded-lg border border-border bg-card p-2.5 text-left">
             <div className="flex items-center gap-2">
               <div className="h-6 w-6 rounded-full bg-muted grid place-items-center shrink-0">
                 <Wallet className="h-3.5 w-3.5" strokeWidth={1.5} />

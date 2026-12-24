@@ -20,6 +20,7 @@ import { useCatalogVersion } from "@/lib/catalog-version";
 import { usePublicSettings } from "@/lib/api/settings";
 import { defaultDepositPct } from "@/lib/public-settings-format";
 import { homeCollections, homeSlots, isComingSoonSlot } from "@/lib/home-merch";
+import { isCatalogHydrated } from "@/lib/catalog-hydrate";
 
 export function MobileHome() {
   useCatalogVersion((s) => s.v);
@@ -50,11 +51,17 @@ export function MobileHome() {
       >
         <HeroCarousel fullScreen />
         <TrustBadges />
+        {!isCatalogHydrated() ? (
+          <div className="px-4 py-4 space-y-3" aria-busy="true" aria-label="Loading home">
+            <div className="h-24 rounded-md bg-muted animate-pulse" />
+            <div className="h-40 rounded-md bg-muted animate-pulse" />
+          </div>
+        ) : null}
         <CategoryGrid />
         {heroCollection ? <CollectionRail collection={heroCollection} /> : null}
         <ProductGrid title="Best Sellers" products={bestSellers.slice(0, 4)} />
         {hasComingSoonSlot ? (
-          <ComingSoonSlotBanner depositFallback={depositFallback} />
+          <ComingSoonSlotBanner depositFallback={depositFallback} depositPct={depositPct} />
         ) : (
           <PromoBanner
             tag="Coming Soon"

@@ -4,6 +4,7 @@ import { toast, Toaster } from "sonner";
 import { AccountInnerScaffold } from "@/components/account/AccountInnerScaffold";
 import { accountApi, type ApiOrderCard, type ApiReturnable } from "@/lib/api/account";
 import { Checkbox } from "@/components/ui/checkbox";
+import { filterUploadFiles } from "@/lib/contact-validation";
 import {
   Select,
   SelectContent,
@@ -210,7 +211,9 @@ function StartReturnPage() {
                 className="hidden"
                 onChange={(e) => {
                   const files = Array.from(e.target.files ?? []);
-                  setPhotos((p) => [...p, ...files].slice(0, returnable.maxPhotos ?? 5));
+                  const { accepted, errors } = filterUploadFiles(files);
+                  if (errors.length) toast.error(errors[0]);
+                  setPhotos((p) => [...p, ...accepted].slice(0, returnable.maxPhotos ?? 5));
                   e.target.value = "";
                 }}
               />

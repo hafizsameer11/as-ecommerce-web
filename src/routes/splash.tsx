@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth-store";
+import { readReferralCode } from "@/lib/referral-code";
 import { useIsDesktop } from "@/hooks/use-breakpoint";
 import emblem from "@/assets/ASL_emblem_orange_stroke.png";
 import wordmark from "@/assets/ASL_wordmark_white.png";
@@ -35,7 +36,7 @@ function SplashPage() {
       else if (!hasOnboarded) navigate({ to: "/onboarding", replace: true });
       else {
         navigate({ to: "/", replace: true });
-        openLogin("signin", "/");
+        openLogin(readReferralCode() ? "signup" : "signin", "/");
       }
     }, 2200);
     return () => clearTimeout(t);

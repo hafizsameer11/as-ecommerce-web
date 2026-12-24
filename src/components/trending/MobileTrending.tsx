@@ -23,7 +23,7 @@ export function MobileTrending() {
     return () => { document.body.style.overflow = ""; };
   }, [filterOpen, sortOpen]);
 
-  const { products: displayed, meta } = useStoreProducts({
+  const { products: displayed, meta, loading } = useStoreProducts({
     preset: "trending",
     filters,
     sort,
@@ -89,9 +89,11 @@ export function MobileTrending() {
           ))}
         </motion.div>
 
-        {displayed.length === 0 && (
+        {loading && displayed.length === 0 ? (
+          <div className="py-16 text-center text-muted-foreground text-sm px-4">Loading products…</div>
+        ) : displayed.length === 0 ? (
           <div className="py-16 text-center text-muted-foreground text-sm px-4">No products match your filters.</div>
-        )}
+        ) : null}
 
         {filtered.length > 0 && (
           <div className="px-4 mt-6">

@@ -45,7 +45,7 @@ export type CheckoutSnapshot = {
   totals?: {
     subtotal: number;
     discount: number;
-    shipping: number;
+    shipping: number | null;
     total: number;
     due: number;
     walletApplied?: number;
@@ -56,8 +56,18 @@ export type CheckoutSnapshot = {
     couponError?: string | null;
   };
   shippingOptions?: unknown[];
-  pickupLocations?: unknown[];
-  rules?: { guestCheckout?: boolean };
+  pickupLocations?: PickupLocation[];
+  rules?: { guestCheckout?: boolean; taxesIncluded?: boolean };
+};
+
+export type PickupLocation = {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  phone?: string;
+  hours?: string;
 };
 
 export type PlaceOrderResult = {
@@ -122,6 +132,7 @@ export function mapCartViewToItems(cart: ApiCartView): CartItem[] {
     qty: it.qty,
     price: koboToNaira(it.price),
     image: it.image || "/favicon.png",
+    issue: it.issue ?? null,
   }));
 }
 

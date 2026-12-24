@@ -17,6 +17,7 @@ export type ApiProductCard = {
   subcategoryHandle?: string | null;
   sizes: string[];
   sizeAvailability?: Record<string, boolean>;
+  sizeStock?: Record<string, number>;
   colors: { name: string; hex: string }[];
   availability: string;
   isConcierge?: boolean;

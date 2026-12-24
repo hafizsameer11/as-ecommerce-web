@@ -22,13 +22,13 @@ export const Route = createFileRoute("/brands/$brand")({
         rememberApiMeta(p);
         return mapApiProduct(p);
       });
-      return { brand: brand.name, products, fromApi: true };
+      return { brand: brand.name, products, fromApi: true, image: brand.image ?? null };
     } catch {
       const match = getAllBrands().find(
         (b) => b.name.toLowerCase().replace(/\s+/g, "-") === slug
       );
       if (!match) throw notFound();
-      return { brand: match.name, products: getProductsByBrand(match.name), fromApi: false };
+      return { brand: match.name, products: getProductsByBrand(match.name), fromApi: false, image: match.sample.image ?? null };
     }
   },
   head: ({ loaderData }) => {
@@ -51,7 +51,7 @@ export const Route = createFileRoute("/brands/$brand")({
 function BrandPage() {
   const isDesktop = useIsDesktop();
   const navigate = useNavigate();
-  const { brand, products } = Route.useLoaderData() as { brand: string; products: Product[] };
+  const { brand, products, image } = Route.useLoaderData() as { brand: string; products: Product[]; image?: string | null };
   const [page, setPage] = useState(1);
   const totalPages = Math.max(1, Math.ceil(products.length / PER_PAGE));
   const currentPage = Math.min(page, totalPages);
@@ -67,6 +67,12 @@ function BrandPage() {
         <ChevronRight className="h-3 w-3" />
         <span className="text-ink font-medium">{brand}</span>
       </nav>
+
+      {image ? (
+        <div className="mb-4 h-36 md:h-48 overflow-hidden rounded-xl bg-[#f2f2f2] grid place-items-center">
+          <img src={image} alt={brand} className="h-full w-full object-contain" />
+        </div>
+      ) : null}
 
       <div className="mb-6">
         <div className="text-[11px] font-bold tracking-widest text-muted-foreground">BRAND</div>

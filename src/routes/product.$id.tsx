@@ -32,7 +32,7 @@ export const Route = createFileRoute("/product/$id")({
     const title = `${p.brand} ${p.name} - ASL ORIGINALS`;
     const description = `Shop the ${p.brand} ${p.name} at ASL ORIGINALS. 100% authentic luxury, delivered.`;
     const image = p.image;
-    const url = `https://satin-signature-craft.lovable.app/product/${p.id}`;
+    const url = `${typeof window !== "undefined" ? window.location.origin : "https://asl-original.hmstech.org"}/product/${p.id}`;
     const jsonLd = {
       "@context": "https://schema.org/",
       "@type": "Product",

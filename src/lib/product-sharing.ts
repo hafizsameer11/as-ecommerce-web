@@ -2,7 +2,7 @@ import type { Product } from "./shop-data";
 
 export async function shareProduct(product: Product) {
   const url = typeof window === "undefined"
-    ? `https://www.asloriginals.online/product/${product.id}`
+    ? `https://asl-original.hmstech.org/product/${product.id}`
     : new URL(`/product/${product.id}`, window.location.origin).toString();
   const title = `${product.brand} ${product.name}`;
   const text = `Shop ${title} at ASL ORIGINALS.`;

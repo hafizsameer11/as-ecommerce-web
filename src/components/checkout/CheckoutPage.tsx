@@ -4,7 +4,7 @@ import { X, ShoppingBag } from "lucide-react";
 import { useIsDesktop } from "@/hooks/use-breakpoint";
 import { DesktopShell } from "@/components/shell/DesktopShell";
 import { useCartCount, useCartSubtotal } from "@/lib/cart-store";
-import { useCheckout, shippingFor, checkoutTotalFallback } from "@/lib/checkout-store";
+import { useCheckout, shippingFor, checkoutTotalFallback, shippingDisplay } from "@/lib/checkout-store";
 import { CheckoutStepper } from "./CheckoutStepper";
 import { OrderSummary } from "./OrderSummary";
 
@@ -18,12 +18,14 @@ function ConnectedOrderSummary() {
   const subtotal = useCartSubtotal();
   const discount = discountAmount > 0 ? Math.round(discountAmount) : Math.round(subtotal * (discountPct / 100));
   const shipping = shippingFor(delivery, address.state);
+  const sessionReady = useCheckout((s) => s.sessionReady);
   const total = checkoutTotalFallback(subtotal, discount, shipping);
   return (
     <OrderSummary
       discount={discount}
       discountCode={coupon ?? "ASL20OFF"}
       shipping={shipping}
+      shippingLabel={shippingDisplay(delivery, shipping, sessionReady)}
       totalOverride={totalAmount > 0 ? totalAmount : total}
     />
   );

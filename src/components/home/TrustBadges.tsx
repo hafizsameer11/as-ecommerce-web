@@ -14,13 +14,13 @@ export function TrustBadges() {
   return (
     <div className="border-y border-border bg-card">
       <div className="mx-auto max-w-[1600px]">
-      {/* Mobile: 4 across, icon on top, title only (hidden on mobile, preserved for later) */}
+      {/* Mobile: 4 across, icon on top, title only */}
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-40px" }}
-          className="hidden"
+          className="grid grid-cols-4 gap-px bg-border md:hidden"
         >
           {items.map(({ Icon, title }) => (
             <motion.div

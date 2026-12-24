@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { storeAuthApi, type CustomerDto } from "@/lib/api/auth";
 import { syncAuthUserFromCustomer } from "@/lib/auth-store";
+import { filterUploadFiles, friendlyUploadError } from "@/lib/contact-validation";
 
 export const Route = createFileRoute("/account/details")({
   head: () => ({
@@ -213,13 +214,18 @@ function Form() {
 
   const onPhotoPick = async (file: File | undefined) => {
     if (!file) return;
+    const { accepted, errors } = filterUploadFiles([file]);
+    if (errors.length) {
+      toast.error(errors[0]);
+      return;
+    }
     try {
-      const updated = await storeAuthApi.uploadAvatar(file);
+      const updated = await storeAuthApi.uploadAvatar(accepted[0]!);
       apply(updated);
       syncAuthUserFromCustomer(updated);
       toast.success("Photo updated");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not upload photo");
+      toast.error(friendlyUploadError(err, "Could not upload photo. Please try a PNG or JPG under 10 MB."));
     }
   };
 

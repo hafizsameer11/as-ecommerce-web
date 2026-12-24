@@ -35,7 +35,6 @@ function AuthPage() {
   }, [next]);
 
   useEffect(() => {
-    // Stay on the page for email OTP after signup (register already creates a session).
     if (isLoggedIn && mode !== "otp") navigate({ to: safeNext as any, replace: true });
   }, [isLoggedIn, mode, safeNext, navigate]);
 

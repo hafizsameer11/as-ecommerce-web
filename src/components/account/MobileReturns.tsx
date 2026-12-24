@@ -4,6 +4,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, FileText, Info, RotateCcw } from "lucide-react";
 import { MobileShell } from "@/components/shell/MobileShell";
 import { useReturns, returnStatusStyle, ReturnStatus } from "./returnsData";
+import { usePublicSettings } from "@/lib/api/settings";
+import { refundProcessingLabel, returnWindowDays } from "@/lib/public-settings-format";
 import { staggerContainer, staggerItem } from "@/lib/motion";
 
 const tabs: { id: "all" | ReturnStatus; label: string }[] = [
@@ -16,6 +18,9 @@ const tabs: { id: "all" | ReturnStatus; label: string }[] = [
 
 export function MobileReturns() {
   const nav = useNavigate();
+  const { data: publicSettings } = usePublicSettings();
+  const returnDays = returnWindowDays(publicSettings);
+  const refundLabel = refundProcessingLabel(publicSettings);
   const returnRequests = useReturns((s) => s.returnRequests);
   const hydrate = useReturns((s) => s.hydrate);
   useEffect(() => {
@@ -47,9 +52,9 @@ export function MobileReturns() {
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {[
-              { v: "3 - 7 Days", l: "Return window" },
+              { v: `${returnDays} days`, l: "Return window" },
               { v: "Original", l: "Condition" },
-              { v: "5 - 10 Days", l: "Refund time" },
+              { v: refundLabel, l: "Refund time" },
             ].map((s, i) => (
               <div key={i} className="rounded-xl border border-border bg-card p-3 text-center">
                 <div className="h-9 w-9 mx-auto rounded-full bg-gold/15 grid place-items-center text-gold text-[10px] font-bold">{i + 1}</div>

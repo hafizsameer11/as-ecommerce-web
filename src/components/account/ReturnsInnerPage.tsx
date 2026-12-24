@@ -22,6 +22,7 @@ import { InfoItem } from "./returnsInnerData";
 import { usePublicSettings } from "@/lib/api/settings";
 import { storeProfileContact } from "@/lib/public-settings-format";
 import { useNotifications } from "./notificationsData";
+import { useAuth } from "@/lib/auth-store";
 
 /** WhatsApp / Email open real deep links from store settings; Live Chat opens the support form. */
 function useSupportActions(navigate: ReturnType<typeof useNavigate>) {
@@ -130,9 +131,10 @@ function MobileContent({ title, intro, items, numbered, footer, pageTitle }: Pro
   const unreadCount = useNotifications((s) => s.unreadCount);
   const notifsHydrated = useNotifications((s) => s.hydrated);
   const hydrateNotifs = useNotifications((s) => s.hydrate);
+  const isLoggedIn = useAuth((s) => s.isLoggedIn);
   useEffect(() => {
-    if (!notifsHydrated) void hydrateNotifs();
-  }, [notifsHydrated, hydrateNotifs]);
+    if (isLoggedIn && !notifsHydrated) void hydrateNotifs();
+  }, [isLoggedIn, notifsHydrated, hydrateNotifs]);
 
   return (
     <div className="relative min-h-screen bg-background pb-24">

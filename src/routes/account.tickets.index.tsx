@@ -1,6 +1,7 @@
-import { useEffect } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { MessageSquare, Plus, ChevronRight, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
 import { AccountInnerScaffold } from "@/components/account/AccountInnerScaffold";
 import { useTickets, type TicketStatus } from "@/lib/tickets-store";
 
@@ -39,10 +40,30 @@ function MyTickets() {
   const tickets = useTickets((s) => s.tickets);
   const hydrate = useTickets((s) => s.hydrate);
   const hydrated = useTickets((s) => s.hydrated);
+  const getTicket = useTickets((s) => s.getTicket);
+  const navigate = useNavigate();
+  const [lookup, setLookup] = useState("");
+  const [looking, setLooking] = useState(false);
 
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
+
+  const findTicket = async () => {
+    const ref = lookup.trim();
+    if (!ref) return toast.error("Enter a ticket reference");
+    setLooking(true);
+    try {
+      const row = await getTicket(ref);
+      if (!row) {
+        toast.error("Ticket not found");
+        return;
+      }
+      void navigate({ to: "/account/tickets/$id", params: { id: row.id } });
+    } finally {
+      setLooking(false);
+    }
+  };
 
   return (
     <AccountInnerScaffold
@@ -59,6 +80,27 @@ function MyTickets() {
         </Link>
       }
     >
+      <form
+        className="mb-4 flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void findTicket();
+        }}
+      >
+        <input
+          value={lookup}
+          onChange={(e) => setLookup(e.target.value)}
+          placeholder="Find ticket by reference"
+          className="h-10 min-w-0 flex-1 rounded-md border border-border bg-white px-3 text-[13px] outline-none focus:border-ink"
+        />
+        <button
+          type="submit"
+          disabled={looking}
+          className="h-10 shrink-0 rounded-md bg-ink px-3 text-[12px] font-semibold text-white disabled:opacity-60"
+        >
+          {looking ? "Looking…" : "Find"}
+        </button>
+      </form>
       {!hydrated ? (
         <div className="rounded-2xl border border-border bg-white p-8 text-center text-[13px] text-muted-foreground">
           Loading tickets…

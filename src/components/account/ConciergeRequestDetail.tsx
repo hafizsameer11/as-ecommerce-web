@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { loyaltyApi, koboToNaira } from "@/lib/api/loyalty";
 import { useNavigate } from "@tanstack/react-router";
+import { asQuoteView, quoteAmountDue } from "@/lib/concierge-quote";
 
 const naira = (kobo: number) => `₦${koboToNaira(kobo).toLocaleString()}`;
 
@@ -10,6 +11,7 @@ export function ConciergeRequestDetail({ id }: { id: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [request, setRequest] = useState<Awaited<ReturnType<typeof loyaltyApi.getConciergeRequest>> | null>(null);
   const [quote, setQuote] = useState<Record<string, unknown> | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const reload = async () => {
     const row = await loyaltyApi.getConciergeRequest(id);
@@ -23,7 +25,13 @@ export function ConciergeRequestDetail({ id }: { id: string }) {
   };
 
   useEffect(() => {
-    void reload().catch((err) => toast.error(err instanceof Error ? err.message : "Could not load request"));
+    setLoadError(null);
+    setRequest(null);
+    void reload().catch((err) => {
+      const message = err instanceof Error ? err.message : "Could not load request";
+      setLoadError(message);
+      toast.error(message);
+    });
   }, [id]);
 
   const cancel = async () => {
@@ -58,11 +66,23 @@ export function ConciergeRequestDetail({ id }: { id: string }) {
     nav({ to: "/concierge/payment", search: { requestId: id } });
   };
 
+  if (loadError && !request) {
+    return (
+      <div className="py-8 space-y-3">
+        <p className="text-[13px] text-red-700">{loadError}</p>
+        <button type="button" onClick={() => void reload().catch((err) => setLoadError(err instanceof Error ? err.message : "Could not load request"))} className="text-[12px] font-semibold underline">
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   if (!request) {
     return <p className="text-[13px] text-muted-foreground py-8">Loading request…</p>;
   }
 
-  const q = (quote ?? request.quote) as { total?: number; deposit?: number; amountDue?: number; status?: string } | null;
+  const q = asQuoteView(quote ?? request.quote);
+  const amountDue = quoteAmountDue(q);
   const canPay =
     q &&
     (request.statusKey === "quoted" ||
@@ -98,10 +118,10 @@ export function ConciergeRequestDetail({ id }: { id: string }) {
               <span>{naira(q.deposit)}</span>
             </div>
           ) : null}
-          {q.amountDue != null ? (
+          {amountDue != null ? (
             <div className="flex justify-between font-semibold">
               <span>Amount due</span>
-              <span>{naira(q.amountDue)}</span>
+              <span>{naira(amountDue)}</span>
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2 pt-2">

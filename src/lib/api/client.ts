@@ -26,11 +26,31 @@ export class ApiError extends Error {
 
 const DEFAULT_BASE = "http://localhost:4000";
 const TOKEN_KEY = "asl-store-tokens";
+const REMEMBER_KEY = "asl-store-remember";
 const REFRESH_PATH = "/store/auth/refresh";
 
 export type TokenPair = { accessToken: string; refreshToken: string };
 
 let refreshInFlight: Promise<TokenPair | null> | null = null;
+let rememberSession = true;
+
+function readRememberFlag() {
+  if (typeof window === "undefined") return true;
+  const stored = localStorage.getItem(REMEMBER_KEY);
+  if (stored === "0") return false;
+  if (stored === "1") return true;
+  return rememberSession;
+}
+
+export function setRememberSession(remember: boolean) {
+  rememberSession = remember;
+  if (typeof window === "undefined") return;
+  localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
+}
+
+function tokenStore() {
+  return readRememberFlag() ? localStorage : sessionStorage;
+}
 
 export function apiBaseUrl() {
   return (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") || DEFAULT_BASE;
@@ -39,7 +59,7 @@ export function apiBaseUrl() {
 export function loadTokens(): TokenPair | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(TOKEN_KEY);
+    const raw = sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as TokenPair;
     if (!parsed?.accessToken || !parsed?.refreshToken) return null;
@@ -53,9 +73,13 @@ export function saveTokens(tokens: TokenPair | null) {
   if (typeof window === "undefined") return;
   if (!tokens) {
     localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
     return;
   }
-  localStorage.setItem(TOKEN_KEY, JSON.stringify(tokens));
+  const store = tokenStore();
+  const other = store === localStorage ? sessionStorage : localStorage;
+  other.removeItem(TOKEN_KEY);
+  store.setItem(TOKEN_KEY, JSON.stringify(tokens));
 }
 
 export type ApiRequestOptions = {
@@ -75,6 +99,7 @@ export type ApiRequestOptions = {
 function shouldAttemptRefresh(status: number, code: string, path: string, authRetry?: boolean) {
   if (authRetry) return false;
   if (status !== 401) return false;
+  if (!loadTokens()?.refreshToken) return false;
   if (code !== "TOKEN_INVALID" && code !== "UNAUTHENTICATED") return false;
   const normalized = path.startsWith("/") ? path : `/${path}`;
   if (
@@ -138,9 +163,19 @@ type ParsedResponse = {
   error: ApiError | null;
 };
 
+function needsCustomerSession(path: string) {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return normalized.startsWith("/store/me") || normalized.startsWith("/store/wishlist");
+}
+
 async function fetchApi(path: string, opts: ApiRequestOptions): Promise<ParsedResponse> {
   const url = `${apiBaseUrl()}/api/v1${path.startsWith("/") ? path : `/${path}`}`;
   const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+
+  if (!opts.skipAuth && needsCustomerSession(path) && !loadTokens()?.accessToken) {
+    const error = new ApiError(401, { error: { code: "UNAUTHENTICATED", message: "Sign in required" } });
+    return { res: new Response(null, { status: 401 }), json: null, error };
+  }
 
   if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
 

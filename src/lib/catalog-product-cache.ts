@@ -25,11 +25,11 @@ export async function fetchProductById(id: string): Promise<Product | undefined>
   }
 }
 
-export async function fetchProductsByIds(ids: string[]): Promise<Product[]> {
+export async function fetchProductsByIds(ids: string[], force = false): Promise<Product[]> {
   const unique = [...new Set(ids.filter(Boolean))];
   if (unique.length === 0) return [];
 
-  const needFetch = unique.filter((id) => !getProductById(id));
+  const needFetch = force ? unique : unique.filter((id) => !getProductById(id));
   if (needFetch.length > 0) {
     try {
       const { items } = await catalogApi.listProducts({
@@ -80,7 +80,7 @@ export function useProduct(id: string | null | undefined) {
   return { product, loading };
 }
 
-export function useProductsByIds(ids: string[]) {
+export function useProductsByIds(ids: string[], force = false) {
   const catalogV = useCatalogVersion((s) => s.v);
   const key = ids.join(",");
   const [products, setProducts] = useState<Product[]>(() =>
@@ -96,7 +96,7 @@ export function useProductsByIds(ids: string[]) {
     }
     let cancelled = false;
     setLoading(true);
-    void fetchProductsByIds(ids).then((list) => {
+    void fetchProductsByIds(ids, force).then((list) => {
       if (!cancelled) {
         setProducts(list);
         setLoading(false);
@@ -105,7 +105,7 @@ export function useProductsByIds(ids: string[]) {
     return () => {
       cancelled = true;
     };
-  }, [key, catalogV]);
+  }, [key, catalogV, force]);
 
   return { products, loading };
 }

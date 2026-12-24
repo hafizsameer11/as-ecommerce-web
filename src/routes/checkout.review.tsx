@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Toaster } from "sonner";
 import { Mail, Phone, Bell, Truck, Building2, MapPin, Lock, ArrowLeft, Tag, Edit3 } from "lucide-react";
 import { CheckoutPage } from "@/components/checkout/CheckoutPage";
+import { CheckoutAuthGate } from "@/components/checkout/CheckoutAuthGate";
 import { naira } from "@/components/checkout/checkoutData";
-import { useCheckout, shippingFor } from "@/lib/checkout-store";
+import { useCheckout, shippingFor, shippingDisplay, formatCheckoutAddress } from "@/lib/checkout-store";
 import { useCartSubtotal } from "@/lib/cart-store";
 
 export const Route = createFileRoute("/checkout/review")({
@@ -31,15 +33,21 @@ const PAYMENT_LABEL: Record<string, string> = {
 
 function ReviewPage() {
   const navigate = useNavigate();
-  const { contact, address, delivery, payment, coupon, discountPct } = useCheckout();
+  const { contact, address, delivery, payment, coupon, discountPct, pickupLocations, pickupLocationId, sessionReady, syncSession } = useCheckout();
+  const pickup = pickupLocations.find((l) => l.id === pickupLocationId) ?? pickupLocations[0];
   const subtotal = useCartSubtotal();
   const discount = Math.round(subtotal * (discountPct / 100));
   const shipping = shippingFor(delivery, address.state);
+  const shipLabel = shippingDisplay(delivery, shipping, sessionReady);
+
+  useEffect(() => {
+    void syncSession();
+  }, [syncSession]);
 
   return (
-    <>
+    <CheckoutAuthGate title="Review Order" step={4}>
       <CheckoutPage title="Review Order" step={4}>
-        <div className="space-y-4">
+        <div className="space-y-4 pb-28">
           <div>
             <h1 className="font-display text-xl md:text-2xl font-bold">Review Your Order</h1>
             <p className="text-[13px] text-muted-foreground mt-1">Please review your order details before placing your order.</p>
@@ -55,18 +63,18 @@ function ReviewPage() {
             <div className="flex items-center gap-2 font-semibold">
               {delivery === "ship" ? <Truck className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
               {delivery === "ship" ? "Ship to Address" : "Pick Up In Store"}
-              <span className="ml-auto font-bold text-ink">{shipping === 0 ? "Free" : naira(shipping)}</span>
+              <span className="ml-auto font-bold text-ink">{shipLabel}</span>
             </div>
             <div className="flex items-start gap-2 pt-2 border-t border-border mt-2">
               <MapPin className="h-4 w-4 mt-0.5 text-muted-foreground" />
               <div>
                 {delivery === "ship" ? (
                   <>
-                    {address.fullName} · {address.address}{address.apartment ? `, ${address.apartment}` : ""}, {address.city}, {address.state}, {address.postal}, {address.country}
+                    {address.fullName} · {formatCheckoutAddress(address)}
                     <div className="text-[12px] text-muted-foreground mt-0.5">Est. Delivery: 2 - 5 working days</div>
                   </>
                 ) : (
-                  <>ASL ORIGINALS Lekki - The Lennox Mall, Admiralty Way, Lekki Phase 1, Lagos.</>
+                  <>{pickup ? `${pickup.name} - ${pickup.address}` : "Pick-up store"}</>
                 )}
               </div>
             </div>
@@ -105,6 +113,6 @@ function ReviewPage() {
         </div>
       </CheckoutPage>
       <Toaster position="top-center" />
-    </>
+    </CheckoutAuthGate>
   );
 }

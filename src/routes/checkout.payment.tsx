@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Toaster, toast } from "sonner";
-import { CreditCard, Building2, Truck, ArrowRight, ArrowLeft, Tag, X, Lock, CircleCheck, Gift } from "lucide-react";
+import { CreditCard, Building2, Truck, ArrowRight, ArrowLeft, Tag, X, Lock, CircleCheck, Gift, Wallet } from "lucide-react";
 import { CheckoutPage } from "@/components/checkout/CheckoutPage";
+import { CheckoutAuthGate } from "@/components/checkout/CheckoutAuthGate";
 import { naira } from "@/components/checkout/checkoutData";
-import { useCheckout, shippingFor } from "@/lib/checkout-store";
+import { useCheckout, shippingFor, shippingDisplay } from "@/lib/checkout-store";
 import { useCartSubtotal } from "@/lib/cart-store";
 import { useMyCoupons } from "@/lib/my-coupons-store";
 import { paymentBrands } from "@/components/checkout/PaymentBrandLogos";
+import { useAuth } from "@/lib/auth-store";
+import { useWallet } from "@/lib/wallet-store";
+import { usePublicSettings } from "@/lib/api/settings";
+import { walletCheckoutEnabled } from "@/lib/public-settings-format";
 
 
 export const Route = createFileRoute("/checkout/payment")({
@@ -31,10 +36,30 @@ function PaymentPage() {
   const syncSession = useCheckout((s) => s.syncSession);
   const delivery = useCheckout((s) => s.delivery);
   const address = useCheckout((s) => s.address);
+  const pickupLocations = useCheckout((s) => s.pickupLocations);
+  const pickupLocationId = useCheckout((s) => s.pickupLocationId);
+  const payWithWallet = useCheckout((s) => s.useWallet);
+  const setUseWallet = useCheckout((s) => s.setUseWallet);
+  const walletApplied = useCheckout((s) => s.walletApplied);
+  const isLoggedIn = useAuth((s) => s.isLoggedIn);
+  const walletBalance = useWallet((s) => s.balance);
+  const hydrateWallet = useWallet((s) => s.hydrate);
+  const { data: publicSettings } = usePublicSettings();
+  const walletOn = walletCheckoutEnabled(publicSettings);
+
+  useEffect(() => {
+    void syncSession();
+  }, [syncSession]);
+
+  useEffect(() => {
+    if (isLoggedIn && walletOn) void hydrateWallet();
+  }, [isLoggedIn, walletOn, hydrateWallet]);
 
   const subtotal = useCartSubtotal();
   const discount = discountAmount > 0 ? Math.round(discountAmount) : Math.round(subtotal * (discountPct / 100));
   const shipping = shippingFor(delivery, address.state);
+  const sessionReady = useCheckout((s) => s.sessionReady);
+  const shipLabel = shippingDisplay(delivery, shipping, sessionReady);
 
   const myCoupons = useMyCoupons((s) => s.coupons);
   const [coupon, setCoupon] = useState(couponCode ?? "");
@@ -85,7 +110,7 @@ function PaymentPage() {
   const activePay = pay === "bank" || pay === "card" ? "paystack" : pay;
 
   return (
-    <>
+    <CheckoutAuthGate title="Payment" step={3}>
       <CheckoutPage title="Payment" step={3}>
         <div className="space-y-5">
           <div>
@@ -204,9 +229,9 @@ function PaymentPage() {
               {delivery === "ship" ? <Truck className="h-5 w-5" strokeWidth={1.75} /> : <Building2 className="h-5 w-5" strokeWidth={1.75} />}
               <div className="flex-1">
                 <div className="text-[14px] font-semibold">{delivery === "ship" ? "Ship to Address" : "Pick Up In Store"}</div>
-                <div className="text-[12px] text-muted-foreground">{delivery === "ship" ? "Have your order delivered to your doorstep." : "The Lennox Mall, Lekki Phase 1, Lagos."}</div>
+                <div className="text-[12px] text-muted-foreground">{delivery === "ship" ? "Have your order delivered to your doorstep." : (pickupLocations.find((l) => l.id === pickupLocationId)?.name ?? "Pick-up in store")}</div>
               </div>
-              <div className="text-[13px] font-semibold">{shipping === 0 ? "Free" : naira(shipping)}</div>
+              <div className="text-[13px] font-semibold">{shipLabel}</div>
             </div>
             <Link to="/checkout/information" className="mt-2 inline-block text-[12px] font-semibold underline">Change delivery method</Link>
           </section>
@@ -236,6 +261,24 @@ function PaymentPage() {
                 );
               })}
             </div>
+            {isLoggedIn && walletOn ? (
+              <button
+                type="button"
+                onClick={() => setUseWallet(!payWithWallet)}
+                className={`mt-3 w-full flex items-center gap-3 px-3 py-3 border rounded-md text-left ${payWithWallet ? "border-ink ring-1 ring-ink" : "border-border hover:bg-muted/40"}`}
+              >
+                <span className={`h-4 w-4 rounded border-2 grid place-items-center ${payWithWallet ? "border-ink bg-ink" : "border-muted-foreground"}`}>
+                  {payWithWallet ? <span className="h-2 w-2 bg-white" /> : null}
+                </span>
+                <Wallet className="h-5 w-5" strokeWidth={1.75} />
+                <div className="flex-1">
+                  <div className="text-[14px] font-semibold">ASL Wallet</div>
+                  <div className="text-[12px] text-muted-foreground">
+                    Balance {naira(walletBalance)}{payWithWallet && walletApplied > 0 ? ` · ${naira(walletApplied)} applied` : ""}
+                  </div>
+                </div>
+              </button>
+            ) : null}
             <div className="mt-3 flex items-center gap-2 text-[11px] text-muted-foreground">
               <Lock className="h-3 w-3" /> Secured by Paystack — we never store your card details.
             </div>
@@ -258,6 +301,6 @@ function PaymentPage() {
         </div>
       </CheckoutPage>
       <Toaster position="top-center" />
-    </>
+    </CheckoutAuthGate>
   );
 }
