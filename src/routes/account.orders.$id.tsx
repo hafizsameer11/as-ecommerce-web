@@ -274,7 +274,11 @@ function OrderDetail() {
             <div className="pt-4 border-t border-border">
               <div className="font-semibold">{delivery === "pickup" ? "Pickup" : "Delivery address"}</div>
               {delivery === "pickup" ? (
-                <div className="text-foreground/70">In-store pickup — see order confirmation for location details.</div>
+                <div className="text-foreground/70">
+                  {orderRow.pickupLocation
+                    ? [orderRow.pickupLocation.name, orderRow.pickupLocation.address].filter(Boolean).join(" — ")
+                    : "In-store pickup"}
+                </div>
               ) : (
                 <div className="text-foreground/70 leading-relaxed">
                   {addressLines.map((l) => (

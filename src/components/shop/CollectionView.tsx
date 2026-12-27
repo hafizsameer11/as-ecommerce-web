@@ -22,6 +22,11 @@ export type CollectionMeta = {
   conciergeMode?: boolean;
 };
 
+function collectionCategory(products: Product[]) {
+  const cats = [...new Set(products.map((p) => p.category).filter(Boolean))];
+  return cats.length === 1 ? cats[0] : undefined;
+}
+
 function useFiltered(all: Product[], filters: FilterState, sort: string) {
   return useMemo(() => {
     let result = [...all];
@@ -108,8 +113,10 @@ export function MobileCollection({ meta, products }: { meta: CollectionMeta; pro
           </div>
         </div>
 
+        <p className="px-4 pt-3 text-[12px] text-muted-foreground">{filtered.length} product{filtered.length === 1 ? "" : "s"}</p>
+
         {/* Filter / Sort row */}
-        <div className="mt-4 flex items-center justify-between px-4 pb-3">
+        <div className="mt-2 flex items-center justify-between px-4 pb-3">
           <motion.button
             whileTap="tap"
             variants={buttonTap}
@@ -162,7 +169,7 @@ export function MobileCollection({ meta, products }: { meta: CollectionMeta; pro
                   <button onClick={() => setFilters(defaultFilters)} className="text-[12px] text-muted-foreground hover:text-foreground">Reset</button>
                 </div>
                 <div className="flex-1 overflow-y-auto px-3 py-2">
-                  <ProductFilters filters={filters} onChange={setFilters} showReset={false} />
+                  <ProductFilters filters={filters} onChange={setFilters} activeCategory={collectionCategory(products)} showReset={false} />
                 </div>
                 <div className="p-3 border-t border-border">
                   <button onClick={() => setFilterOpen(false)} className="w-full py-3.5 bg-ink text-white text-[12px] font-bold uppercase tracking-widest rounded-[3px]">
@@ -252,7 +259,7 @@ export function DesktopCollection({ meta, products }: { meta: CollectionMeta; pr
                 Showing <span className="text-ink font-semibold">{rangeStart} - {rangeEnd}</span> of {filtered.length} products
               </h2>
               <div className="flex items-center gap-2">
-              <DesktopFilterButton filters={filters} onChange={setFilters} resultCount={filtered.length} />
+              <DesktopFilterButton filters={filters} onChange={setFilters} activeCategory={collectionCategory(products)} resultCount={filtered.length} />
               <div className="relative">
                 <button onClick={() => setSortOpen(!sortOpen)}
                   className="flex items-center gap-2 text-[12px] border border-border px-3 py-2 rounded-[3px] hover:border-ink/40">

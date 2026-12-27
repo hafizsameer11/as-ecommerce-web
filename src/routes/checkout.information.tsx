@@ -73,6 +73,8 @@ function SelectField({ label, value, onChange, options, error }: { label: string
 
 function InformationPage() {
   const isLoggedIn = useAuth((s) => s.isLoggedIn);
+  const user = useAuth((s) => s.user);
+  const openLogin = useAuth((s) => s.openLogin);
   const { data: publicSettings } = usePublicSettings();
   const deliveryRows = deliveryRatesNaira(publicSettings);
   const deliveryEta = deliveryEtaSummary(publicSettings);
@@ -95,6 +97,12 @@ function InformationPage() {
   useEffect(() => {
     void syncSession();
   }, [syncSession]);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    if (user?.email && !contact.email) setContact({ email: user.email });
+    if (user?.phone && !contact.phone) setContact({ phone: user.phone });
+  }, [isLoggedIn, user?.email, user?.phone, contact.email, contact.phone, setContact]);
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -156,9 +164,14 @@ function InformationPage() {
                 <h1 className="font-display text-xl md:text-2xl font-bold">Information</h1>
                 <p className="text-[13px] text-muted-foreground mt-1">Enter your details to continue.</p>
               </div>
-              <div className="text-[12px] text-muted-foreground">
-                Already have an account? <Link to="/account" className="underline font-semibold">Log in</Link>
-              </div>
+              {!isLoggedIn && (
+                <div className="text-[12px] text-muted-foreground">
+                  Already have an account?{" "}
+                  <button type="button" onClick={() => openLogin("signin", "/checkout/information")} className="underline font-semibold">
+                    Log in
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

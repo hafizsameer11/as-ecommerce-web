@@ -45,6 +45,7 @@ export type ApiOrderDetail = ApiOrderCard & {
   due?: number;
   contact?: { email?: string; phone?: string; subscribe?: boolean } | null;
   address?: Record<string, string> | null;
+  pickupLocation?: { id: string; name: string; address?: string | null; hours?: string | null; phone?: string | null } | null;
   timeline?: { type: string; title: string; detail?: string | null; at: string }[];
 };
 

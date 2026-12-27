@@ -58,7 +58,7 @@ export const faqItems: FaqItem[] = [
   { q: "How do I find my size, and how do I care for my items?", a: `We provide detailed size guides for each product, tailored to the brand and fit, so you can shop with confidence. Care instructions and material composition are provided whenever possible. Still unsure? Contact us at ${EMAIL} and we will be happy to assist.`, category: "other", Icon: Ruler },
   { q: "Do you offer discounts, sales or a loyalty program?", a: "We run special promotions and seasonal sales throughout the year, announced through our newsletter and social channels. Our loyalty program lets you earn points on purchases that can be redeemed for future discounts - our way of thanking you for your continued support.", category: "other", Icon: Percent },
   { q: "Do you offer wholesale or bulk purchasing?", a: `Yes, we offer wholesale and bulk purchasing for businesses and resellers. For large or custom orders, reach out to our sales team at ${EMAIL} for more information.`, category: "other", Icon: Package },
-  { q: "I forgot my account password. What do I do?", a: "Tap Forgot Password on the sign-in page, enter your email address, and we will send you a link to reset your password.", category: "other", Icon: KeyRound },
+  { q: "I forgot my account password. What do I do?", a: "Tap Forgot Password on the sign-in page, enter your email address, and we will send you a 6-digit code to reset your password.", category: "other", Icon: KeyRound },
   { q: "How do I contact customer service?", a: `You can reach us at ${EMAIL}. Our customer service team is available during business hours (Monday to Friday, 9 AM - 7 PM) and is always happy to help.`, category: "other", Icon: Headphones },
 ];
 

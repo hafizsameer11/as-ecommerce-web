@@ -10,6 +10,10 @@ type State = {
   hydrate: () => Promise<void>;
 };
 
+function faqPlain(html: string) {
+  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
 function mapCategorySlug(slug?: string) {
   const s = (slug || "").toLowerCase();
   if (s.includes("ship") || s.includes("deliver")) return "shipping";
@@ -40,7 +44,7 @@ export const useStoreFaqs = create<State>()((set) => ({
         items: items.map((it) => ({
           id: it.id,
           q: it.question,
-          a: it.answer,
+          a: faqPlain(it.answer),
           category: mapCategorySlug(catById.get(it.categoryId || "") || it.categoryId),
           Icon: HelpCircle,
         })),

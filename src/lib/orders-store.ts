@@ -34,6 +34,7 @@ export type PlacedOrder = Order & {
   payment: PaymentMethod;
   placedAt: number;
   reservation?: OrderReservation;
+  pickupLocation?: { id: string; name: string; address?: string | null; hours?: string | null; phone?: string | null } | null;
   apiId?: string;
 };
 
@@ -168,6 +169,7 @@ function mapApiDetail(o: ApiOrderDetail): PlacedOrder {
     shipping: o.shipping != null ? koboToNaira(o.shipping) : 0,
     delivery,
     payment,
+    pickupLocation: o.pickupLocation ?? null,
     address: addr
       ? {
           fullName: String(addr.fullName || addr.recipient || ""),

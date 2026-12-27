@@ -98,11 +98,12 @@ export function ProductFilters({
   const [sizeOptions, setSizeOptions] = useState(sizes);
   const [sizesLoading, setSizesLoading] = useState(true);
   useEffect(() => {
-    void catalogApi.facets().then((f) => {
+    setSizesLoading(true);
+    void catalogApi.facets(activeCategory ? { category: activeCategory } : {}).then((f) => {
       const next = (f.sizes ?? []).map((s) => s.size).filter(Boolean);
       if (next.length) setSizeOptions(next);
     }).catch(() => undefined).finally(() => setSizesLoading(false));
-  }, []);
+  }, [activeCategory]);
 
   const toggle = (key: keyof FilterState, value: string) => {
     const arr = filters[key] as string[];
@@ -169,7 +170,7 @@ export function ProductFilters({
       <FilterSection title="Size">
         {sizesLoading ? <div className="text-[11px] text-muted-foreground mb-2">Loading sizes…</div> : null}
         <div className="grid grid-cols-3 gap-2">
-          {sizeOptions.map((s) => (
+          {(sizesLoading ? [] : sizeOptions).map((s) => (
             <button
               key={s}
               onClick={() => toggle("sizes", s)}

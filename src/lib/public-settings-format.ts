@@ -5,7 +5,7 @@ import type { PublicSettings } from "@/lib/api/auth";
 export const PUBLIC_SETTINGS_DEFAULTS = {
   shipping: { freeShippingThreshold: 15_000_000 },
   returns: { windowDays: 7, refundProcessingDays: "5 - 10 working days" },
-  drops: { depositPctDefault: 20 },
+  drops: { depositPctDefault: 50 },
   wallet: { minTopup: 50_000, minWithdrawal: 100_000 },
   profile: {
     supportPhone: "+234 810 123 4567",
@@ -64,7 +64,7 @@ export function refundProcessingLabel(settings: PublicSettings | null | undefine
   return label ?? PUBLIC_SETTINGS_DEFAULTS.returns.refundProcessingDays;
 }
 
-/** `checkout.guestCheckout` from public settings (backend default: false). */
+/** `checkout.guestCheckout` from public settings (backend default: true). */
 export function guestCheckoutAllowed(settings: PublicSettings | null | undefined): boolean {
   return section<{ guestCheckout?: boolean }>(settings, "checkout")?.guestCheckout === true;
 }
