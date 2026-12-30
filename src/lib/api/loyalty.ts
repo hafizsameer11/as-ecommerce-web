@@ -158,6 +158,26 @@ export const loyaltyApi = {
   getConciergeRequest: (id: string) =>
     apiRequest<ApiConciergeRequest>(`/store/concierge/requests/${encodeURIComponent(id)}`),
 
+  getConciergeMessages: (id: string) =>
+    apiRequest<{ messages: Array<{
+      id: string;
+      sender: string;
+      authorName: string;
+      text: string;
+      attachments?: Array<{ name: string; kind: string; url: string }>;
+      at: string;
+    }> }>(`/store/concierge/requests/${encodeURIComponent(id)}/messages`),
+
+  sendConciergeMessage: (id: string, text: string, files?: File[]) => {
+    const fd = new FormData();
+    fd.append("text", text);
+    for (const file of files ?? []) fd.append("attachments", file);
+    return apiRequest(`/store/concierge/requests/${encodeURIComponent(id)}/messages`, {
+      method: "POST",
+      rawBody: fd,
+    });
+  },
+
   cancelConciergeRequest: (id: string, reason?: string) =>
     apiRequest(`/store/concierge/requests/${encodeURIComponent(id)}/cancel`, {
       method: "POST",

@@ -107,6 +107,7 @@ export type ApiWalletTx = {
   title: string;
   subtitle?: string | null;
   amount: number;
+  type?: "Credit" | "Debit";
   status: string;
   kind?: string;
   createdAt: string;

@@ -236,7 +236,7 @@ export function DesktopTrackRequest({ id, email: emailParam }: { id?: string; em
           <div className="text-[11px] font-bold tracking-[0.18em] text-ink mb-4">CURRENT STATUS</div>
           <div className="flex items-center gap-3">
             <span className="text-[9.5px] font-bold tracking-[0.14em] bg-ink text-white border border-ink px-2 py-1 rounded">{active.status}</span>
-            <span className="text-[11.5px] text-muted-foreground">Your order is on the way to you.</span>
+            <span className="text-[11.5px] text-muted-foreground">{active.estimated}</span>
           </div>
           <div className="mt-6 relative">
             {/* Background line */}
@@ -265,7 +265,7 @@ export function DesktopTrackRequest({ id, email: emailParam }: { id?: string; em
                       )}
                     </div>
                     <div className="mt-2 text-[10px] font-semibold text-ink leading-tight">{s.short}</div>
-                    <div className="text-[9px] text-muted-foreground mt-0.5">{s.date}</div>
+                    <div className="text-[9px] text-muted-foreground mt-0.5">{i === 0 && tracked ? active.date : ""}</div>
                   </div>
                 );
               })}

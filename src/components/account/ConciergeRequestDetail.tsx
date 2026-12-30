@@ -12,6 +12,9 @@ export function ConciergeRequestDetail({ id }: { id: string }) {
   const [request, setRequest] = useState<Awaited<ReturnType<typeof loyaltyApi.getConciergeRequest>> | null>(null);
   const [quote, setQuote] = useState<Record<string, unknown> | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Awaited<ReturnType<typeof loyaltyApi.getConciergeMessages>>["messages"]>([]);
+  const [draft, setDraft] = useState("");
+  const [chatBusy, setChatBusy] = useState(false);
 
   const reload = async () => {
     const row = await loyaltyApi.getConciergeRequest(id);
@@ -21,6 +24,28 @@ export function ConciergeRequestDetail({ id }: { id: string }) {
       setQuote(q as Record<string, unknown>);
     } catch {
       setQuote(null);
+    }
+    try {
+      const chat = await loyaltyApi.getConciergeMessages(id);
+      setMessages(chat.messages ?? []);
+    } catch {
+      setMessages([]);
+    }
+  };
+
+  const sendChat = async () => {
+    const text = draft.trim();
+    if (!text || chatBusy) return;
+    setChatBusy(true);
+    try {
+      await loyaltyApi.sendConciergeMessage(id, text);
+      setDraft("");
+      const chat = await loyaltyApi.getConciergeMessages(id);
+      setMessages(chat.messages ?? []);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not send message");
+    } finally {
+      setChatBusy(false);
     }
   };
 
@@ -143,6 +168,42 @@ export function ConciergeRequestDetail({ id }: { id: string }) {
           </div>
         </div>
       ) : null}
+
+      <div className="border border-border rounded-lg p-4 space-y-3">
+        <div className="font-semibold text-[13px]">Conversation</div>
+        <div className="space-y-2 max-h-80 overflow-y-auto">
+          {messages.length === 0 ? (
+            <p className="text-[12px] text-muted-foreground">No messages yet.</p>
+          ) : messages.map((m) => (
+            <div key={m.id} className={`text-[13px] ${m.sender === "customer" ? "text-right" : ""}`}>
+              <div className="text-[11px] text-muted-foreground">{m.authorName}</div>
+              <div className="whitespace-pre-wrap">{m.text}</div>
+              {(m.attachments ?? []).map((a) => (
+                <a key={a.url} href={a.url} target="_blank" rel="noreferrer" className="block text-[12px] underline">
+                  {a.name}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Reply to your advisor…"
+            rows={2}
+            className="flex-1 border border-border rounded-md px-3 py-2 text-[13px]"
+          />
+          <button
+            type="button"
+            disabled={!draft.trim() || chatBusy}
+            onClick={() => void sendChat()}
+            className="bg-ink text-white text-[12px] font-semibold px-4 py-2 rounded-md self-end disabled:opacity-50"
+          >
+            Send
+          </button>
+        </div>
+      </div>
 
       {request.canCancel !== false && !["completed", "cancelled"].includes((request.statusKey || "").toLowerCase()) ? (
         <button

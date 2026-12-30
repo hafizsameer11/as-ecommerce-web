@@ -36,7 +36,7 @@ function mapTx(t: ApiWalletTx): WalletTxn {
     time: d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
     title: t.title,
     sub: t.subtitle ?? "",
-    type: t.amount >= 0 ? "Credit" : "Debit",
+    type: t.type === "Debit" || t.type === "Credit" ? t.type : t.amount >= 0 ? "Credit" : "Debit",
     amount,
     status,
   };

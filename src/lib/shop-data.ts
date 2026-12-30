@@ -37,7 +37,7 @@ export type Product = {
   subcategory?: string;
   sizes: string[];
   colors: ColorOption[];
-  availability: "In Stock" | "Pre Order" | "Limited Pieces" | "Restocked";
+  availability: "In Stock" | "Pre Order" | "Limited Pieces" | "Restocked" | "Out of Stock";
   isConcierge?: boolean;
   originalPrice?: number;
   description?: string;

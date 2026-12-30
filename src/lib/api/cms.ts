@@ -46,9 +46,32 @@ export type StoreFaqCategory = { id: string; name: string; slug: string; icon?: 
 export type StoreFaqItem = {
   id: string;
   categoryId?: string;
+  category?: { id: string; slug: string; name: string };
   question: string;
   answer: string;
   featured?: boolean;
+};
+
+export type StoreBlogCard = {
+  id: string;
+  title: string;
+  slug: string;
+  path: string;
+  excerpt: string | null;
+  coverUrl: string | null;
+  tags: string[];
+  featured: boolean;
+  readingMinutes: number;
+  likes: number;
+  publishedAt: string | null;
+  category: { id: string; name: string; slug: string; colour: string };
+  author: { id: string; name: string; role: string; avatarUrl: string | null };
+};
+
+export type StoreBlogPost = StoreBlogCard & {
+  content: string;
+  seo: { title: string; description: string | null; ogImage: string | null };
+  related: StoreBlogCard[];
 };
 
 export type TicketStatusKey = "open" | "pending" | "on_hold" | "resolved" | "closed";
@@ -135,6 +158,16 @@ export const cmsApi = {
 
   pageBySlug: (slug: string) =>
     apiRequest(`/store/content/pages/${slug.split("/").map(encodeURIComponent).join("/")}`),
+
+  blog: (query: { category?: string; featured?: boolean; tag?: string; q?: string; page?: number; pageSize?: number } = {}) =>
+    apiRequestWithMeta<StoreBlogCard[]>(`/store/content/blog${qs(query as Record<string, string | number | boolean | undefined>)}`),
+  blogPost: (slug: string) =>
+    apiRequest<StoreBlogPost>(`/store/content/blog/${encodeURIComponent(slug)}`),
+
+  navigation: () =>
+    apiRequest<{ header: { title: string; href: string; slug: string }[]; footer: { title: string; href: string; slug: string }[] }>(
+      "/store/content/navigation",
+    ),
 
   notifications: (query: { tab?: string; page?: number } = {}) =>
     apiRequestWithMeta(`/store/me/notifications${qs(query)}`),

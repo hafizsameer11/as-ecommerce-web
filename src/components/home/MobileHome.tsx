@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { MobileShell } from "@/components/shell/MobileShell";
+import { StorefrontHomeBanner } from "@/components/shell/StorefrontHomeBanner";
 import { HeroCarousel } from "./HeroCarousel";
 import { TrustBadges } from "./TrustBadges";
 import { CategoryGrid } from "./CategoryGrid";
@@ -50,6 +51,7 @@ export function MobileHome() {
         transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
       >
         <HeroCarousel fullScreen />
+        <StorefrontHomeBanner />
         <TrustBadges />
         {!isCatalogHydrated() ? (
           <div className="px-4 py-4 space-y-3" aria-busy="true" aria-label="Loading home">

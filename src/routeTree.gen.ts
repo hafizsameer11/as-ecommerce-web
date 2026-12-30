@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BestSellersRouteImport } from './routes/best-sellers'
@@ -53,6 +54,8 @@ import { Route as AccountSettingsRouteImport } from './routes/account.settings'
 import { Route as AccountTrackRouteImport } from './routes/account.track'
 import { Route as AccountWalletRouteImport } from './routes/account.wallet'
 import { Route as AccountWishlistRouteImport } from './routes/account.wishlist'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as BrandsIndexRouteImport } from './routes/brands.index'
 import { Route as BrandsBrandRouteImport } from './routes/brands.$brand'
 import { Route as CheckoutConfirmationRouteImport } from './routes/checkout.confirmation'
@@ -118,6 +121,11 @@ import { Route as AccountWalletWithdrawRouteImport } from './routes/account.wall
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugRoute = SlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRoute = AccountRouteImport.update({
@@ -334,6 +342,16 @@ const AccountWishlistRoute = AccountWishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
   getParentRoute: () => AccountRoute,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BrandsIndexRoute = BrandsIndexRouteImport.update({
   id: '/',
@@ -656,6 +674,7 @@ const AccountWalletWithdrawRoute = AccountWalletWithdrawRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/account': typeof AccountRouteWithChildren
   '/auth': typeof AuthRoute
   '/best-sellers': typeof BestSellersRoute
@@ -698,6 +717,7 @@ export interface FileRoutesByFullPath {
   '/account/track': typeof AccountTrackRoute
   '/account/wallet': typeof AccountWalletRouteWithChildren
   '/account/wishlist': typeof AccountWishlistRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/brands/$brand': typeof BrandsBrandRoute
   '/checkout/confirmation': typeof CheckoutConfirmationRoute
   '/checkout/information': typeof CheckoutInformationRoute
@@ -729,6 +749,7 @@ export interface FileRoutesByFullPath {
   '/shop/browse': typeof ShopBrowseRoute
   '/shop/sales': typeof ShopSalesRoute
   '/account/': typeof AccountIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/brands/': typeof BrandsIndexRoute
   '/customer-care/': typeof CustomerCareIndexRoute
   '/shop/': typeof ShopIndexRoute
@@ -763,6 +784,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/auth': typeof AuthRoute
   '/best-sellers': typeof BestSellersRoute
   '/cart': typeof CartRoute
@@ -792,6 +814,7 @@ export interface FileRoutesByTo {
   '/account/settings': typeof AccountSettingsRoute
   '/account/track': typeof AccountTrackRoute
   '/account/wishlist': typeof AccountWishlistRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/brands/$brand': typeof BrandsBrandRoute
   '/checkout/confirmation': typeof CheckoutConfirmationRoute
   '/checkout/information': typeof CheckoutInformationRoute
@@ -823,6 +846,7 @@ export interface FileRoutesByTo {
   '/shop/browse': typeof ShopBrowseRoute
   '/shop/sales': typeof ShopSalesRoute
   '/account': typeof AccountIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/brands': typeof BrandsIndexRoute
   '/customer-care': typeof CustomerCareIndexRoute
   '/shop': typeof ShopIndexRoute
@@ -858,6 +882,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/account': typeof AccountRouteWithChildren
   '/auth': typeof AuthRoute
   '/best-sellers': typeof BestSellersRoute
@@ -900,6 +925,7 @@ export interface FileRoutesById {
   '/account/track': typeof AccountTrackRoute
   '/account/wallet': typeof AccountWalletRouteWithChildren
   '/account/wishlist': typeof AccountWishlistRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/brands/$brand': typeof BrandsBrandRoute
   '/checkout/confirmation': typeof CheckoutConfirmationRoute
   '/checkout/information': typeof CheckoutInformationRoute
@@ -931,6 +957,7 @@ export interface FileRoutesById {
   '/shop/browse': typeof ShopBrowseRoute
   '/shop/sales': typeof ShopSalesRoute
   '/account/': typeof AccountIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/brands/': typeof BrandsIndexRoute
   '/customer-care/': typeof CustomerCareIndexRoute
   '/shop/': typeof ShopIndexRoute
@@ -967,6 +994,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$slug'
     | '/account'
     | '/auth'
     | '/best-sellers'
@@ -1009,6 +1037,7 @@ export interface FileRouteTypes {
     | '/account/track'
     | '/account/wallet'
     | '/account/wishlist'
+    | '/blog/$slug'
     | '/brands/$brand'
     | '/checkout/confirmation'
     | '/checkout/information'
@@ -1040,6 +1069,7 @@ export interface FileRouteTypes {
     | '/shop/browse'
     | '/shop/sales'
     | '/account/'
+    | '/blog/'
     | '/brands/'
     | '/customer-care/'
     | '/shop/'
@@ -1074,6 +1104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$slug'
     | '/auth'
     | '/best-sellers'
     | '/cart'
@@ -1103,6 +1134,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/account/track'
     | '/account/wishlist'
+    | '/blog/$slug'
     | '/brands/$brand'
     | '/checkout/confirmation'
     | '/checkout/information'
@@ -1134,6 +1166,7 @@ export interface FileRouteTypes {
     | '/shop/browse'
     | '/shop/sales'
     | '/account'
+    | '/blog'
     | '/brands'
     | '/customer-care'
     | '/shop'
@@ -1168,6 +1201,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$slug'
     | '/account'
     | '/auth'
     | '/best-sellers'
@@ -1210,6 +1244,7 @@ export interface FileRouteTypes {
     | '/account/track'
     | '/account/wallet'
     | '/account/wishlist'
+    | '/blog/$slug'
     | '/brands/$brand'
     | '/checkout/confirmation'
     | '/checkout/information'
@@ -1241,6 +1276,7 @@ export interface FileRouteTypes {
     | '/shop/browse'
     | '/shop/sales'
     | '/account/'
+    | '/blog/'
     | '/brands/'
     | '/customer-care/'
     | '/shop/'
@@ -1276,6 +1312,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SlugRoute: typeof SlugRoute
   AccountRoute: typeof AccountRouteWithChildren
   AuthRoute: typeof AuthRoute
   BestSellersRoute: typeof BestSellersRoute
@@ -1301,6 +1338,7 @@ export interface RootRouteChildren {
   StartRequestRoute: typeof StartRequestRoute
   TrackRequestRoute: typeof TrackRequestRoute
   TrendingRoute: typeof TrendingRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   CollectionSlugRoute: typeof CollectionSlugRoute
   ConciergeShopCategoryRoute: typeof ConciergeShopCategoryRoute
   ConciergeCartRoute: typeof ConciergeCartRoute
@@ -1309,6 +1347,7 @@ export interface RootRouteChildren {
   DropDropIdRoute: typeof DropDropIdRoute
   ProductIdRoute: typeof ProductIdRoute
   RCodeRoute: typeof RCodeRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1318,6 +1357,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug': {
+      id: '/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -1620,6 +1666,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/account/wishlist'
       preLoaderRoute: typeof AccountWishlistRouteImport
       parentRoute: typeof AccountRoute
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/brands/': {
       id: '/brands/'
@@ -2330,6 +2390,7 @@ const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SlugRoute: SlugRoute,
   AccountRoute: AccountRouteWithChildren,
   AuthRoute: AuthRoute,
   BestSellersRoute: BestSellersRoute,
@@ -2355,6 +2416,7 @@ const rootRouteChildren: RootRouteChildren = {
   StartRequestRoute: StartRequestRoute,
   TrackRequestRoute: TrackRequestRoute,
   TrendingRoute: TrendingRoute,
+  BlogSlugRoute: BlogSlugRoute,
   CollectionSlugRoute: CollectionSlugRoute,
   ConciergeShopCategoryRoute: ConciergeShopCategoryRoute,
   ConciergeCartRoute: ConciergeCartRoute,
@@ -2363,6 +2425,7 @@ const rootRouteChildren: RootRouteChildren = {
   DropDropIdRoute: DropDropIdRoute,
   ProductIdRoute: ProductIdRoute,
   RCodeRoute: RCodeRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

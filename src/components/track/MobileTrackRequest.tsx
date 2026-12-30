@@ -164,7 +164,7 @@ export function MobileTrackRequest({ id, email: emailParam }: { id?: string; ema
             <div className="text-[11px] font-bold tracking-[0.18em] text-ink">CURRENT STATUS</div>
             <span className="text-[9.5px] font-bold tracking-[0.14em] bg-ink text-white border border-ink px-2 py-1 rounded">{display.status}</span>
           </div>
-          <p className="text-[11px] text-muted-foreground mb-5">Your order is on the way to you.</p>
+          <p className="text-[11px] text-muted-foreground mb-5">{active.estimated}</p>
           <div className="relative">
             {/* Background line */}
             <div className="absolute top-[18px] left-[9%] right-[9%] h-[2px] bg-border -translate-y-1/2" />
@@ -192,7 +192,7 @@ export function MobileTrackRequest({ id, email: emailParam }: { id?: string; ema
                       )}
                     </div>
                     <div className="mt-2 text-[9px] font-semibold text-ink leading-tight">{s.short}</div>
-                    <div className="text-[8px] text-muted-foreground mt-0.5">{s.date}</div>
+                    <div className="text-[8px] text-muted-foreground mt-0.5">{i === 0 && active ? display.date : ""}</div>
                   </div>
                 );
               })}

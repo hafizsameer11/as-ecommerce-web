@@ -2,7 +2,7 @@ import type { Product } from "@/lib/shop-data";
 import { koboToNaira } from "./client";
 import type { ApiProductCard, ApiProductDetail } from "./catalog";
 
-const AVAILABILITIES = new Set(["In Stock", "Pre Order", "Limited Pieces", "Restocked"]);
+const AVAILABILITIES = new Set(["In Stock", "Pre Order", "Limited Pieces", "Restocked", "Out of Stock"]);
 
 function mapAvailability(raw: string): Product["availability"] {
   if (AVAILABILITIES.has(raw)) return raw as Product["availability"];

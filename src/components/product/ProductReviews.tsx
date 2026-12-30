@@ -98,6 +98,12 @@ export function ProductReviews({ productId, compact = false }: { productId: stri
                 </div>
                 <div className="text-[13px] font-semibold text-ink mt-2">{r.title}</div>
                 <p className="text-[13px] text-foreground/85 mt-1 leading-relaxed">{r.body}</p>
+                {r.reply?.body ? (
+                  <div className="mt-2 rounded-md bg-muted px-3 py-2 text-[12px] text-ink">
+                    <div className="font-semibold mb-0.5">{r.reply.author || "ASL ORIGINALS"}</div>
+                    <p>{r.reply.body}</p>
+                  </div>
+                ) : null}
                 <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
                   {r.fit && <span>Fit: <span className="text-ink font-medium">{r.fit}</span></span>}
                   <button

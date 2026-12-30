@@ -26,6 +26,7 @@ import wordmarkBlack from "@/assets/ASL_wordmark_black.png";
 import wordmarkWhite from "@/assets/ASL_wordmark_white.png";
 import emblemWhite from "@/assets/ASL_emblem_white_transparent.png";
 import { StorefrontAnnouncementBar } from "@/components/shell/StorefrontAnnouncementBar";
+import { useCmsNavigation } from "@/lib/cms-nav";
 
 
 const topTabs = [
@@ -167,6 +168,7 @@ export function MobileShell({
   const cartBadge = cartCountLive;
   const { data: publicSettings } = usePublicSettings();
   const whatsappHref = storeProfileContact(publicSettings).whatsappUrl;
+  const cmsNav = useCmsNavigation();
 
 
   return (
@@ -392,6 +394,9 @@ export function MobileShell({
             <Link to="/customer-care/contact-us" className="text-ink underline-offset-2 hover:underline">Contact Us</Link>
             <Link to="/customer-care/return-policy" className="text-ink underline-offset-2 hover:underline">Returns</Link>
             <Link to="/customer-care/shipping-policy" className="text-ink underline-offset-2 hover:underline">Shipping</Link>
+            {cmsNav.footer.map((item) => (
+              <Link key={item.slug} to={item.href} className="text-ink underline-offset-2 hover:underline">{item.title}</Link>
+            ))}
           </div>
           <p className="mt-4 text-[10px] text-muted-foreground">ASL ORIGINALS</p>
         </footer>

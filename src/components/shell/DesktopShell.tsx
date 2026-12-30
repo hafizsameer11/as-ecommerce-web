@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useCmsNavigation } from "@/lib/cms-nav";
 import { goToLabel } from "@/lib/nav-resolve";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -72,6 +73,7 @@ export function DesktopShell({
   const { isLoggedIn, openLogin } = useAuth();
   const location = useLocation();
   const isSearchPage = location.pathname === "/search";
+  const cmsNav = useCmsNavigation();
 
   const openAppDownload = () => {
     setDrawer(false);
@@ -134,6 +136,15 @@ export function DesktopShell({
                 </motion.div>
               );
             })}
+            {cmsNav.header.map((item) => (
+              <Link
+                key={item.slug}
+                to={item.href}
+                className="text-xs font-semibold tracking-[0.18em] uppercase pb-1 border-b-2 border-transparent text-white/90 hover:text-gold"
+              >
+                {item.title}
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-5 shrink-0 text-white">
@@ -391,6 +402,16 @@ export function DesktopShell({
                     </motion.div>
                   );
                 })}
+                {cmsNav.header.map((item) => (
+                  <Link
+                    key={item.slug}
+                    to={item.href}
+                    onClick={() => setDrawer(false)}
+                    className="block px-5 py-3.5 text-[12px] font-semibold tracking-[0.15em] uppercase border-b border-border text-foreground hover:bg-muted"
+                  >
+                    {item.title}
+                  </Link>
+                ))}
 
                 <div className="mt-3 border-t border-border bg-muted/40 px-5 py-6 text-center">
                   <p className="text-[13px] font-semibold text-foreground">Download our app</p>
@@ -564,6 +585,19 @@ export function DesktopShell({
                 </ul>
               </div>
             ))}
+
+            {cmsNav.footer.length > 0 && (
+              <div className="md:col-span-12">
+                <div className="text-gold text-[10px] font-bold tracking-[0.2em] uppercase mb-4">More</div>
+                <ul className="flex flex-wrap gap-4 text-xs font-light">
+                  {cmsNav.footer.map((item) => (
+                    <li key={item.slug}>
+                      <Link to={item.href} className="text-paper/80 hover:text-gold transition-colors">{item.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="md:col-span-3">
               <div className="text-gold text-[10px] font-bold tracking-[0.2em] uppercase mb-8">Contact Details</div>

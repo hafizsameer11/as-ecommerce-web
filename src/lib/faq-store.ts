@@ -45,7 +45,11 @@ export const useStoreFaqs = create<State>()((set) => ({
           id: it.id,
           q: it.question,
           a: faqPlain(it.answer),
-          category: mapCategorySlug(catById.get(it.categoryId || "") || it.categoryId),
+          category: mapCategorySlug(
+            (it as { category?: { slug?: string } }).category?.slug ||
+            catById.get(it.categoryId || "") ||
+            it.categoryId,
+          ),
           Icon: HelpCircle,
         })),
         hydrated: true,

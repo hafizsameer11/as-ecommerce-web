@@ -15,6 +15,7 @@ export type Review = {
   helpful: number;
   size?: string;
   fit?: "Runs small" | "True to size" | "Runs large";
+  reply?: { body: string; author?: string | null; at?: string | null } | null;
 };
 
 function mapApiReview(r: ApiReview): Review {
@@ -35,6 +36,7 @@ function mapApiReview(r: ApiReview): Review {
     helpful: r.helpful,
     size: r.size ?? undefined,
     fit: fit ?? undefined,
+    reply: r.reply ?? null,
   };
 }
 
